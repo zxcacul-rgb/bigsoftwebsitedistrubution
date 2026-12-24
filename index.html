@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BIGSOFT DISTRIBUTION</title>
+<meta name="description" content="BIGSOFT DISTRIBUTION، نظام التوزيع #1 في الجزائر. تطبيق هاتف وبرنامج حاسوب لتسيير المبيعات والمخزون والديون ومتابعة الموزّعين.">
+<meta name="theme-color" content="#282c34">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/readex-pro.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<div id="cover" aria-hidden="true"></div>
+
+<!-- مشهد الشاحنة: ينقلك بين الواجهة الرئيسية وواجهة المراجعات -->
+<div id="ride" aria-hidden="true">
+  <div class="world">
+    <div class="rows sky" id="sky"></div>
+    <div class="lay" id="l1"></div>
+    <div class="lay" id="l2"></div>
+    <div class="lay" id="l3"></div>
+    <div class="ground" id="gr"></div>
+    <div class="lay" id="l4"></div>
+  </div>
+  <div class="rows" id="rows"></div>
+  <div class="rig" id="rig"><div class="truck" data-truck></div></div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="BIGSOFT DISTRIBUTION">
+    <span class="mark" id="mark" data-truck></span>
+    <span class="bname" dir="ltr"><b>BIGSOFT</b> <b>DISTRIBUTION</b></span>
+  </a>
+  <nav aria-label="أقسام الموقع">
+    <a href="#day">يوم الموزّع</a><a href="#modules">الأقسام</a><a href="#plans">الأسعار</a>
+  </nav>
+  <a class="btn sm ghost rvb" id="rvopen" href="#reviews"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.800l3.100 6.500 7.100.900-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.900z"/></svg>مراجعات زبائننا</a>
+  <a class="btn sm wab" data-wa="السلام عليكم، أريد معلومات عن برنامج BIGSOFT DISTRIBUTION" href="#">تواصل معنا</a>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="hmap" id="hmap" aria-hidden="true"></div>
+    <h1 id="h1"><span class="ln"><span class="w">نظام</span> <span class="w">التوزيع</span></span> <span class="ln"><span class="w"><bdi dir="ltr" class="one">#1</bdi></span> <span class="w">في</span> <span class="w">الجزائر</span></span></h1>
+    <div class="lead">
+      <p>تطبيق هاتف وبرنامج حاسوب يعملان كنظام واحد.</p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="برنامج BIGSOFT DISTRIBUTION على شاشة حاسوب وعلى هاتفين iPhone 17">
+      <div class="stage-in" dir="ltr">
+        <div class="slot s-mon"><div class="mon" id="mon"></div></div>
+        <div class="slot s-pb"><div class="ph3" id="pb"></div></div>
+        <div class="slot s-pa"><div class="ph3" id="pa"></div></div>
+      </div>
+    </div>
+    <div class="acts hacts" id="hacts">
+      <a class="btn play" href="https://play.google.com/store/apps/details?id=com.bigsoft.pos&amp;pcampaignid=web_share" target="_blank" rel="noopener"><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M1.6.6 12.4 12 1.6 23.4C1 23 .7 22.400 .7 21.600V2.400C.7 1.600 1 1 1.600.600Z" fill="#00c3ff"/><path d="M1.600.600C2.300.200 3.100.200 4 .700L16 7.900 12.400 12Z" fill="#00e676"/><path d="M1.600 23.400C2.300 23.800 3.100 23.800 4 23.300L16 16.100 12.400 12Z" fill="#ff3d47"/><path d="M16 7.900 20.300 10.400C21.800 11.300 21.800 12.700 20.300 13.600L16 16.100 12.400 12Z" fill="#ffce00"/></svg>حمّل تطبيق الهاتف</a>
+      <a class="btn green" href="#plans">الأسعار</a>
+    </div>
+    <p class="note">الأسماء والأرقام داخل الشاشات بيانات توضيحية.</p>
+  </section>
+
+  <!-- شريط الشعارات: محتواه في assets/js/logos.js -->
+  <section class="logos" id="logos" aria-labelledby="lgst">
+    <h2 id="lgst"></h2>
+    <div class="lgrows" id="lgrows"></div>
+    <p class="lgnote" id="lgnote"></p>
+  </section>
+
+  <section class="day" id="day">
+    <h2>سلعتك وأموالك أمام عينيك</h2>
+    <div class="dayg">
+      <ol class="steps" id="steps">
+        <li class="on"><h3>اشحن الشاحنة</h3><p>لكل موزّع مخزنه الخاص. تنقل السلعة من المخزن الرئيسي إلى شاحنته، فتعرف ما خرج معه بالضبط.</p></li>
+        <li><h3>اتبع خريطة التوزيع</h3><p>يفتح الموزّع هاتفه فيجد زبائنه أمامه: من زاره، ومن بقي له، ومن عنده طلبية تنتظر التسليم.</p></li>
+        <li><h3>بِع وسجّل الدين</h3><p>بيع مباشر Vente أو طلبية مسبقة Pré-vente. الفاتورة تُحسب وحدها، وما لم يُدفع يُسجَّل ديناً على الزبون.</p></li>
+        <li><h3>أغلق اليومية</h3><p>في آخر النهار تستلم المبلغ وتقارنه بما بيع وما بقي. كل شيء ظاهر في لوحة التوزيع على الحاسوب.</p></li>
+      </ol>
+      <div class="dayph"><div class="dayscale"><div class="ph3" id="pd"></div></div></div>
+    </div>
+  </section>
+
+  <section class="mods" id="modules">
+    <h2>قسم لكل جزء من تجارتك</h2>
+    <p>نفس الأقسام التي ستجدها في الشاشة الرئيسية، على الهاتف وعلى الحاسوب.</p>
+    <ul id="modlist"></ul>
+  </section>
+
+  <section class="plans" id="plans">
+    <h2>الأسعار</h2>
+    <p>اختر حسب عدد الهواتف والحواسيب، وأضف خاصية الإنتاج إن كنت تحتاجها.</p>
+    <div class="pgrid" id="pgrid"></div>
+  </section>
+
+  <section class="end" id="end">
+    <h2>جاهز تنطلق؟</h2>
+    <p>اتصل بنا أو راسلنا على واتساب ونريك البرنامج على سلعتك وزبائنك.</p>
+    <div class="acts">
+      <a class="btn dark" data-wa="السلام عليكم، أريد عرضاً تجريبياً لبرنامج BIGSOFT DISTRIBUTION" href="#">راسلنا على واتساب</a>
+      <a class="btn play light" href="https://play.google.com/store/apps/details?id=com.bigsoft.pos&amp;pcampaignid=web_share" target="_blank" rel="noopener"><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M1.6.6 12.4 12 1.6 23.4C1 23 .7 22.400 .7 21.600V2.400C.7 1.600 1 1 1.600.600Z" fill="#00c3ff"/><path d="M1.600.600C2.300.200 3.100.200 4 .700L16 7.900 12.400 12Z" fill="#00e676"/><path d="M1.600 23.400C2.300 23.800 3.100 23.800 4 23.300L16 16.100 12.400 12Z" fill="#ff3d47"/><path d="M16 7.900 20.300 10.400C21.800 11.300 21.800 12.700 20.300 13.600L16 16.100 12.400 12Z" fill="#ffce00"/></svg>حمّل تطبيق الهاتف</a>
+      <a class="tel" href="tel:+213793916579" dir="ltr">0793 91 65 79</a>
+    </div>
+    <div class="road" aria-hidden="true"><div class="rtruck" id="rtruck" data-truck></div></div>
+  </section>
+</main>
+
+<footer>
+  <strong class="fname" dir="ltr">BIGSOFT DISTRIBUTION</strong>
+  <div><span>نظام التوزيع <bdi dir="ltr">#1</bdi> في الجزائر</span><a href="https://play.google.com/store/apps/details?id=com.bigsoft.pos&amp;pcampaignid=web_share" target="_blank" rel="noopener">تطبيق الهاتف على Google Play</a><span dir="ltr">© 2026 BIGSOFT DISTRIBUTION</span></div>
+</footer>
+
+<!-- واجهة المراجعات: الفيديوات في assets/js/reviews.js، والدخول والتعليقات في assets/js/talk.js -->
+<section class="rv" id="rv" aria-labelledby="rvh" inert>
+  <div class="rvtop">
+    <div class="rvcity" id="rvcity" aria-hidden="true"></div>
+    <div class="rvground" aria-hidden="true"></div>
+    <div class="rvbar">
+      <a class="brand" href="#top" data-home aria-label="BIGSOFT DISTRIBUTION">
+        <span class="mark" data-truck></span>
+        <span class="bname" dir="ltr"><b>BIGSOFT</b> <b>DISTRIBUTION</b></span>
+      </a>
+      <div class="rvacts">
+        <div class="rvuser">
+          <button class="btn sm rvlog" id="lgopen" type="button">تسجيل الدخول</button>
+          <div class="rvmenu" id="lgmenu" hidden><button type="button" id="lgout">تسجيل الخروج</button></div>
+        </div>
+        <a class="btn sm light rvback" id="rvback" href="#top" data-home aria-label="العودة إلى الرئيسية"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 8h16M11.500 1.800 18 8l-6.500 6.200"/></svg><span>العودة إلى الرئيسية</span></a>
+      </div>
+    </div>
+    <div class="rvhead">
+      <h2 id="rvh"><span class="w"><span>مراجعات</span></span> <span class="w"><span>زبائننا</span></span></h2>
+      <a class="rvscore" id="rvscore" href="https://play.google.com/store/apps/details?id=com.bigsoft.pos&amp;pcampaignid=web_share" target="_blank" rel="noopener"></a>
+    </div>
+    <div class="vrow" id="vrow"></div>
+    <div class="pk" id="pk" data-truck aria-hidden="true"></div>
+  </div>
+  <div class="talk">
+    <div class="tkside">
+      <h2>التعليقات</h2>
+      <div id="tkout">
+        <p>سجّل الدخول بحسابك في تطبيق BIGSOFT واكتب رأيك.</p>
+        <button class="btn green" id="tklogin" type="button">سجّل الدخول وعلّق</button>
+      </div>
+      <form id="tkform" hidden>
+        <label for="tktext">رأيك باسم <b id="tkname"></b></label>
+        <textarea id="tktext" rows="4" maxlength="600" placeholder="كيف وجدت البرنامج في عملك؟"></textarea>
+        <div class="tkrow"><div class="tkstars" id="tkstars" role="radiogroup" aria-label="تقييمك من 5"></div><button class="btn green" id="tksend" type="submit">انشر التعليق</button></div>
+      </form>
+      <p class="tkmsg" id="tkmsg" role="status"></p>
+    </div>
+    <div>
+      <ol class="tklist" id="tklist"></ol>
+      <button class="btn ghost" id="tkmore" type="button" hidden>عرض المزيد</button>
+    </div>
+  </div>
+  <dialog class="dlg" id="lg" aria-labelledby="lgh">
+    <form id="lgform" novalidate>
+      <button class="lgx" id="lgx" type="button" aria-label="إغلاق"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M2 2l12 12M14 2 2 14"/></svg></button>
+      <h2 id="lgh">تسجيل الدخول</h2>
+      <p>استعمل نفس حسابك في تطبيق BIGSOFT.</p>
+      <label for="lgmail">البريد الإلكتروني</label>
+      <input id="lgmail" name="email" type="email" dir="ltr" autocomplete="username" inputmode="email">
+      <label for="lgpass">كلمة المرور</label>
+      <input id="lgpass" name="password" type="password" dir="ltr" autocomplete="current-password">
+      <p class="lgerr" id="lgerr" role="alert"></p>
+      <button class="btn green" id="lggo" type="submit">دخول</button>
+      <p class="lgnew">ليس لديك حساب؟ <a href="https://play.google.com/store/apps/details?id=com.bigsoft.pos&amp;pcampaignid=web_share" target="_blank" rel="noopener">أنشئه من التطبيق</a></p>
+    </form>
+  </dialog>
+</section>
+
+<script src="assets/js/gsap.min.js"></script>
+<script src="assets/js/map-data.js"></script>
+<script src="assets/js/icons.js"></script>
+<script src="assets/js/plans.js"></script>
+<script src="assets/js/logos.js"></script>
+<script src="assets/js/reviews.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/talk.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

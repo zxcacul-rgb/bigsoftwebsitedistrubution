@@ -1,0 +1,13 @@
+{
+  // إعداد النشر على Cloudflare. الخطوات مشروحة في server/README.txt
+  "name": "bigsoft-distribution",
+  "main": "server/worker.mjs",
+  "compatibility_date": "2025-04-01",
+  "assets": { "directory": ".", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "bigsoft-reviews", "database_id": "ضع_هنا_رقم_القاعدة" }
+  ],
+  // معرّف حسابك (User UID) من Firebase Console ← Authentication، ليصير بإمكانك حذف أي تعليق.
+  // لأكثر من مدير: افصل بينهم بفاصلة.
+  "vars": { "ADMIN_UIDS": "" }
+}

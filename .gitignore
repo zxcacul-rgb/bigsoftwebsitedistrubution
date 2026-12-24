@@ -1,0 +1,8 @@
+# ملفات محلية لا تُرفع
+.local/
+.claude/
+.wrangler/
+node_modules/
+.dev.vars
+.env*
+*.db

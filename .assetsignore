@@ -1,0 +1,11 @@
+# ملفات لا تُنشر مع الموقع
+.*
+.*/**
+server
+server/**
+src
+src/**
+serve.js
+wrangler.jsonc
+node_modules
+node_modules/**
