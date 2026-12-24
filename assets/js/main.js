@@ -1,17 +1,24 @@
-{
+(() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const small = () => innerWidth <= 820;
   const PHONE = '213793916579';
+  /* الهاتف واللوح يستعملان النسخة الخفيفة (lite.js). إن صغّرت نافذة الحاسوب حتى مقاس الهاتف نعيد الفتح بها */
+  const lite = window.Lite;
+  if (!matchMedia('(pointer:coarse)').matches) matchMedia('(max-width:820px)').addEventListener('change', () => location.reload());
 
   /* ───────── تركيب المحتوى ───────── */
   $$('[data-truck]').forEach((e) => (e.innerHTML = UI.truck()));
   $$('[data-wa]').forEach((a) => { a.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(a.dataset.wa)}`; a.target = '_blank'; a.rel = 'noopener'; });
-  $('#mon').innerHTML = UI.monitor();
-  $('#pa').innerHTML = UI.phone('org', [UI.mHome()]);
-  $('#pb').innerHTML = UI.phone('blue', [UI.mMap()]);
-  $('#pd').innerHTML = UI.phone('', [UI.mLoad(), UI.mMap(), UI.mInv(), UI.mDay()]);
+  const kit = lite && lite.stage($('#mon'), $('#pa'), $('#pb')), lmap = lite && lite.map($('#hmap'));
+  if (lite) lite.steps($('#steps'), $('.dayph'));
+  else {
+    $('#mon').innerHTML = UI.monitor();
+    $('#pa').innerHTML = UI.phone('org', [UI.mHome()]);
+    $('#pb').innerHTML = UI.phone('blue', [UI.mMap()]);
+    $('#pd').innerHTML = UI.phone('', [UI.mLoad(), UI.mMap(), UI.mInv(), UI.mDay()]);
+  }
   $('#modlist').innerHTML = ['inv', 'ord', 'cust', 'pay', 'stock', 'wh', 'count', 'map', 'gps', 'board', 'cash', 'exp', 'buy', 'sup', 'stats', 'psales', 'move', 'users', 'staff', 'prod']
     .map((k) => `<li><span style="background:${MOD[k][2]}">${UI.ico(k, MOD[k][1], 27)}</span>${MOD[k][0]}</li>`).join('');
 
@@ -48,9 +55,9 @@
 
   /* ───────── شريط الشعارات (من logos.js): ثلاثة صفوف، والأوسط بعكس الاتجاه ───────── */
   {
-    const box = $('#lgrows'), LG = window.LOGOS, speed = [46, 38, 52]; let live = [], on = false, calmly = { r: 1 };
+    const box = $('#lgrows'), LG = window.LOGOS, speed = [46, 38, 52], later = []; let live = [], on = false, calmly = { r: 1 };
     $('#lgst').textContent = LG.title; $('#lgnote').textContent = LG.note; $('#lgnote').hidden = !LG.note;
-    const set = (row, twin) => { const ul = el('ul'); if (twin) ul.setAttribute('aria-hidden', 'true'); row.forEach((l) => { const li = el('li'), i = el('img'); i.alt = twin ? '' : l.name; i.width = l.w; i.height = l.h; i.style.cssText = `--w:${l.w};--h:${l.h}`; i.decoding = 'async'; i.draggable = false; i.src = 'assets/img/logos/' + l.file; li.append(i); ul.append(li); }); return ul; };
+    const set = (row, twin) => { const ul = el('ul'); if (twin) ul.setAttribute('aria-hidden', 'true'); row.forEach((l) => { const li = el('li'), i = el('img'); i.alt = twin ? '' : l.name; i.width = l.w; i.height = l.h; i.style.cssText = `--w:${l.w};--h:${l.h}`; i.decoding = 'async'; i.draggable = false; i[lite ? 'late' : 'src'] = 'assets/img/logos/' + l.file; if (lite) later.push(i); li.append(i); ul.append(li); }); return ul; };
     const rows = LG.rows.map((r) => { const d = el('div', 'lgrow'); d.append(set(r)); box.append(d); return d; });
     /* نكرّر الصف بما يكفي لملء أي شاشة، ثم يدور دورة كاملة بلا بداية ولا نهاية ظاهرة */
     const lay = () => {
@@ -64,6 +71,8 @@
         a.currentTime = n * 7000; if (!on) a.pause(); return a;
       });
     };
+    /* الهاتف: الشعارات تُحمَّل كلها قبل الوصول إليها بقليل، لا عند فتح الموقع */
+    if (lite) { const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); later.forEach((i) => { i.src = i.late; }); }, { rootMargin: '700px' }); setTimeout(() => near.observe(box), 2500); }
     if (!calm) {
       lay(); let vw = innerWidth; addEventListener('resize', () => { if (innerWidth !== vw) { vw = innerWidth; lay(); } });
       new IntersectionObserver(([e]) => { on = e.isIntersecting; live.forEach((a) => (on ? a.play() : a.pause())); }, { rootMargin: '80px' }).observe(box);
@@ -125,7 +134,15 @@
 
   /* ───────── المقاسات ───────── */
   let K = 1;
+  /* الهاتف: الخريطة فوق والأجهزة أمام جنوبها الفارغ. نقيس الشاشة وشريط العنوان ظاهر، فلا يقفز شيء عندما يختفي أثناء التمرير */
+  const fitPhone = () => {
+    const st = $('#stage'), ld = $('.lead'), he = $('#hero'), probe = el('i'); probe.style.cssText = 'position:absolute;height:100vh;height:100svh'; document.body.append(probe); const vh = probe.offsetHeight; probe.remove();
+    const room = vh - $('#nav').offsetHeight - ld.offsetTop - ld.offsetHeight - $('#hacts').offsetHeight - $('.note').offsetHeight - 14, s = Math.max(0.62, Math.min(innerWidth / 390, room / 428));
+    K = 0.578 * s; st.style.setProperty('--k', K); st.style.height = 428 * s + 'px'; $('.stage-in').style.top = 138 * s + 'px';
+    hmap.style.width = 376 * s + 'px'; hmap.style.height = (376 * s) / LITEMAP.ar + 'px'; hmap.style.top = -30 * s + 'px'; if (hmap.parentNode !== st) st.prepend(hmap); lmap.size();
+  };
   const fit = () => {
+    if (lite && small()) return fitPhone();
     /* الواجهة الأولى كلها (العنوان، الأجهزة، الأزرار) في شاشة واحدة بلا تمرير */
     const st = $('#stage'), W = small() ? 620 : 1240, H = small() ? 500 : 690;
     const ld = $('.lead'), top = $('#hero').offsetTop + ld.offsetTop + ld.offsetHeight, room = innerHeight - top - $('#hacts').offsetHeight - 120;
@@ -136,23 +153,28 @@
     const AR = 1.13, mw = small() ? innerWidth * 0.86 : Math.min(box * AR * 1.07, innerWidth * 0.5), mh = mw / AR;
     hmap.style.width = mw + 'px'; hmap.style.height = mh + 'px';
     hmap.style.top = (small() ? st.offsetTop + (K * H - mh) / 2 - 36 : ld.offsetTop + 30 + (box - mh) / 2) + 'px';
+    if (lite) { if (hmap.parentNode !== he) he.prepend(hmap); return lmap.size(); }
     sizeMap(); if (calm) drawMap(0);
     $('.dayscale').style.setProperty('--dk', small() ? Math.min(0.72, (innerWidth * 0.74) / 430) : Math.min(0.92, (innerHeight - 130) / 902));
     const sc = $('.dayscale'); if (!small()) sc.style.margin = `${-(902 * (1 - sc.style.getPropertyValue('--dk'))) / 2}px 0`; else sc.style.margin = '';
   };
-  fit(); addEventListener('resize', fit);
+  fit(); let fitW = innerWidth; addEventListener('resize', () => { if (lite && innerWidth === fitW) return; fitW = innerWidth; fit(); });
 
   /* ───────── عدّاد الأرقام ───────── */
   const count = (box, tl, at) => $$('[data-n]', box).forEach((e) => { const n = +e.dataset.n, o = { v: 0 }; e.textContent = '0'; tl.to(o, { v: n, duration: 1.7, ease: 'power3.out', onUpdate: () => (e.textContent = Math.round(o.v).toLocaleString('en-US')) }, at); });
 
   /* ───────── دخول الواجهة ───────── */
   const PA = -17, PB = 19;
-  gsap.set('#pa', { rotationY: PA, rotationX: 3 }); gsap.set('#pb', { rotationY: PB, rotationX: 3 }); gsap.set('#pd', { rotationY: 16, rotationX: 2 });
+  if (!lite) gsap.set('#pa', { rotationY: PA, rotationX: 3 }), gsap.set('#pb', { rotationY: PB, rotationX: 3 }), gsap.set('#pd', { rotationY: 16, rotationX: 2 });
   $$('#h1 .w').forEach((w) => { const s = document.createElement('span'); s.append(...w.childNodes); w.append(s); });
 
   let hero, heroW = 0, heroDone = false;
   /* bare: أول فتح للموقع، والنصوص تتحرّك وحدها في text() */
   const buildHero = (bare) => {
+    if (lite) {
+      heroW = innerWidth; let first = bare; const no = () => {};
+      return { play: () => { if (!first) text(); first = false; kit.play(() => { heroDone = true; }); lmap.play(); lmap.run(mapSeen); }, pause: no, kill: no, progress: () => lmap.still() };
+    }
     heroW = bare ? 0 : innerWidth;
     const tl = gsap.timeline({ paused: true, onComplete: () => { heroDone = true; tilt(); } });
     const off = innerWidth / K / 0.45;
@@ -217,6 +239,7 @@
   };
 
   /* نجهّز المشهد مرة واحدة، ونعيده فقط إن تغيّر حجم الشاشة */
+  const city = () => { world(); $('#rvcity').innerHTML = cityArt(); };
   let R = null;
   const prep = () => {
     const vw = innerWidth, vh = innerHeight; if (R && R.vw === vw && R.vh === vh) return R;
@@ -272,6 +295,14 @@
   /* ───────── دخول واجهة المراجعات ───────── */
   let rvIn = null;
   const buildRv = () => {
+    if (lite) {
+      const n = { v: 0 }, tl = gsap.timeline({ paused: true }), X = Math.min(innerWidth, 700); num.textContent = '0.0'; lite.arrive($('#pk'), -(innerWidth + 40));
+      return tl.fromTo('#rvh .w>span', { yPercent: 108 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1 }, 0.05)
+        .fromTo('.rvbar>*', { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.08 }, 0.25)
+        .fromTo('#rvscore', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.3)
+        .fromTo(n, { v: 0 }, { v: RV.rating, duration: 1.3, ease: 'power3.out', onUpdate: () => (num.textContent = n.v.toFixed(1)) }, 0.35)
+        .fromTo(vids, { x: -X * 0.9 }, { x: 0, duration: 1.15, ease: 'expo.out', stagger: 0.09 }, 0.15);
+    }
     const pk = $('#pk'), w = $$('.wh', pk), bod = $('.bod', pk), tw = pk.offsetWidth, r = (32 * tw) / 392, from = -(pk.offsetLeft + tw * 1.3), m = { x: from, p: 0 }, n = { v: 0 };
     const park = () => { pk.style.transform = `translate3d(${m.x}px,0,0)`; const a = ((m.x / r) * 57.2958) % 360; w.forEach((e) => e.setAttribute('transform', `rotate(${a.toFixed(1)})`)); bod.setAttribute('transform', `rotate(${m.p.toFixed(3)} 160 340)`); }; park(); num.textContent = '0.0';
     const tl = gsap.timeline({ paused: true });
@@ -294,7 +325,7 @@
   /* التبديل نفسه، دون حركة */
   const put = (v) => {
     view = v; const rv = v === 'rv'; root.classList.toggle('rvon', rv);
-    MAIN.forEach((q) => ($(q).inert = rv)); $('#rv').inert = !rv; mapOff = rv; heroDone = false;
+    MAIN.forEach((q) => ($(q).inert = rv)); $('#rv').inert = !rv; mapOff = rv; heroDone = false; lmap?.run(!rv && mapSeen && !calm);
     scrollTo({ top: 0, behavior: 'instant' });
     if (rv) { $('#rv').scrollTop = 0; $('#vrow').scrollLeft = 0; vids.forEach((v) => v.cover?.()); Talk.load(); } else stopVideo();
   };
@@ -309,7 +340,7 @@
     const to = isRv() ? 'rv' : 'main'; if (busy || to === view) return;
     if (calm) { put(to); focusView(); return; }
     busy = true; root.classList.add('lock');
-    ride(swap, () => { busy = false; root.classList.remove('lock'); $('#ride').style.visibility = 'hidden'; focusView(); go(); });
+    (lite ? (s, d) => lite.ride(city, s, d, () => lmap.run(false)) : ride)(swap, () => { busy = false; root.classList.remove('lock'); $('#ride').style.visibility = 'hidden'; focusView(); go(); });
   };
   const home = () => { if (busy || view !== 'rv') return; if (pushed) { pushed = false; history.back(); } else { history.replaceState(null, '', location.pathname + location.search); go(); } };
   addEventListener('popstate', go);
@@ -345,15 +376,23 @@
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
   const uncover = () => { cover.style.display = 'none'; };
 
-  if (calm) { uncover(); world(); $('#rvcity').innerHTML = cityArt(); rev.p = 1; mapReady = true; fonts.then(() => loadMap()); if (isRv()) put('rv'); }
+  if (calm) { uncover(); world(); $('#rvcity').innerHTML = cityArt(); rev.p = 1; mapReady = true; fonts.then(() => (lite ? (fit(), lmap.still()) : loadMap())); if (isRv()) put('rv'); }
   else {
     const deep = location.hash.length > 1;
     hero = buildHero(!deep); if (deep) hero.progress(1, true); window.__hero = hero;
-    gsap.set('#mon,#pa,#pb', { willChange: 'transform' });
-    addEventListener('resize', () => gsap.set('#mon,#pa,#pb', { willChange: 'auto' }), { once: true });
+    if (!lite) { gsap.set('#mon,#pa,#pb', { willChange: 'transform' }); addEventListener('resize', () => gsap.set('#mon,#pa,#pb', { willChange: 'auto' }), { once: true }); }
     gsap.ticker.lagSmoothing(120, 16);
     const open = async () => {
       fit();
+      if (lite) {
+        if (isRv()) { city(); put('rv'); uncover(); rvIn = buildRv(); rvIn.play(0); lmap.still(); }
+        else if (deep) { uncover(); heroDone = true; lmap.still(); lmap.run(mapSeen); }
+        else {
+          ghost(0); uncover(); text(); await Promise.race([Promise.all([kit.ready, lmap.ready]), wait(9000)]);
+          if (view === 'main' && !busy) hero.play(0); ghost('');
+        }
+        setTimeout(() => idle(() => lite.prep(city)), 3200); return;
+      }
       if (isRv()) { prep(); put('rv'); uncover(); rvIn = buildRv(); rvIn.play(0); await loadMap(quiet); mapReady = true; return; }
       /* رابط مباشر إلى قسم في الصفحة: لا داعي لحركة الدخول */
       if (deep) { uncover(); heroDone = true; tilt(); await loadMap(); mapReady = true; }
@@ -373,14 +412,17 @@
 
   /* ───────── أثناء التمرير ───────── */
   const seen = (el, on, off, o) => { const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? on() : off && off())), o); io.observe(el); };
-  if (!calm) {
-    seen($('#stage'), () => { mapSeen = true; }, () => { mapSeen = false; });
+  const trips = () => {
+    seen($('#stage'), () => { mapSeen = true; if (lite && heroDone && view === 'main') lmap.run(true); }, () => { mapSeen = false; lmap?.run(false); });
     const rt = $('#rtruck'), w = $$('.wh', rt), road = $('.road'), m = { x: 0 };
+    if (lite) { const run = lite.loop(rt, road); seen(road, () => run(true), () => run(false)); return; }
     let loop; const roll = () => { loop?.kill(); const W = road.clientWidth, tw = rt.clientWidth, r = (32 * tw) / 392; loop = gsap.fromTo(m, { x: -tw * 1.3 }, { x: W + tw * 0.3, duration: 4 + W / 260, ease: 'none', repeat: -1, repeatDelay: 0.6, paused: true, onUpdate: () => { rt.style.transform = `translate3d(${m.x}px,0,0)`; const a = ((m.x / r) * 57.2958) % 360; w.forEach((e) => e.setAttribute('transform', `rotate(${a})`)); } }); };
     roll(); addEventListener('resize', () => { const p = !loop.paused(); roll(); if (p) loop.play(); });
     seen(road, () => loop.play(), () => loop.pause());
-  }
+  };
+  if (!calm) trips();
 
+  if (lite) return;
   const steps = $$('#steps li'), scr = $$('#pd .sc'); let cur = 0;
   const show = (i) => {
     if (i === cur) return;
@@ -391,4 +433,4 @@
   };
   const stepIO = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && show(steps.indexOf(e.target))), { rootMargin: small() ? '-72% 0px -26% 0px' : '-48% 0px -50% 0px' });
   steps.forEach((s) => stepIO.observe(s));
-}
+})();
