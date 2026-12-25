@@ -30,6 +30,7 @@ button{cursor:pointer}
 .login{display:grid;place-items:center;padding:clamp(12px,6vh,70px) var(--gut) 40px}
 #lf{width:min(100%,430px);background:#fff;border-radius:30px;padding:clamp(26px,5vw,42px);display:grid}
 #lf h1{font-size:34px}
+.try{width:min(100%,430px);min-height:58px;border-radius:29px;margin-top:16px;font-size:17px;background:#fff}
 .sub{color:var(--mut);margin:8px 0 14px;font-size:16px}
 label{font-weight:600;font-size:15px;margin:14px 0 6px}
 input:not([type=color],[type=checkbox],[type=radio]){width:100%;height:54px;padding:0 18px;border:0;border-radius:16px;background:var(--paper);box-shadow:inset 0 0 0 1.5px #d4dacd;transition:box-shadow .2s}
@@ -244,3 +245,4 @@ input:not([type=color],[type=checkbox],[type=radio]):focus{outline:none;box-shad
   .tb b{font-size:19px}.tact{padding-top:10px}
 }
 @media(max-height:640px) and (min-width:821px){.tside{padding:22px 28px 18px}.tside li button{padding:5px 0}.tb small{font-size:14px;line-height:1.45}.tside h2{font-size:23px}}
+@media (max-width:520px),(max-height:900px){.login{padding-top:4px;padding-bottom:20px}#lf{padding-block:24px 18px}} /* زر «إنشاء متجري» يظهر بلا تمرير */

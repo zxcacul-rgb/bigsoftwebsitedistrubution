@@ -1,0 +1,16 @@
+{
+  // خادم «إنشاء متجري (نسخة تجريبية)». منفصل عن خادم المتاجر bigwebstore ولا يلمسه.
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "bigsoft-store-demo",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "www.bigsoft.top/demo-app/*", "zone_name": "bigsoft.top" }],
+  // قطع التطبيق الثابتة: لا تُفتح من الخارج، الخادم وحده يقرؤها
+  "assets": { "directory": "base", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "none" },
+  "d1_databases": [{ "binding": "DB", "database_name": "bigsoft-store-demo", "database_id": "683b1f40-2366-4d10-8dc6-b2f8226854db" }],
+  "kv_namespaces": [{ "binding": "KV", "id": "a2af5ca0b5dd42d59065b237c96e873c" }],
+  "vars": { "SITE_ORIGINS": "https://zxcacul-rgb.github.io,https://www.bigsoft.top,https://bigsoft.top" },
+  "observability": { "enabled": true }
+  // أسرار (wrangler secret put): SIGN_KEY و SIGN_CERT و SIGN_SPKI من ‎.local/store-demo/key.json
+}

@@ -20,6 +20,25 @@ const loadApi = () => (api ??= (async () => {
   return (req) => worker.fetch(req, { DB: { prepare }, ADMIN_UIDS: process.env.ADMIN_UIDS });
 })());
 
+/* «إنشاء متجري»: نفس خادم النشر (server/store-demo) بقاعدة وملفات محلية في .local/store-demo */
+let demo;
+const loadDemo = () => (demo ??= (async () => {
+  const { DatabaseSync } = require('node:sqlite'), worker = (await import('./server/store-demo/worker.mjs')).default;
+  const dir = path.join(__dirname, '.local', 'store-demo'), base = process.env.DEMO_BASE || path.join(__dirname, 'server', 'store-demo', 'base'), kv = (k) => path.join(dir, 'kv', k.replace(/\W/g, '_'));
+  fs.mkdirSync(path.join(dir, 'kv'), { recursive: true });
+  const db = new DatabaseSync(path.join(dir, 'demo.db'));
+  const prepare = (sql, args = []) => ({ bind: (...a) => prepare(sql, a), first: async () => db.prepare(sql).get(...args) ?? null, run: async () => { db.prepare(sql).run(...args); return {}; } });
+  const env = {
+    ...JSON.parse(fs.readFileSync(path.join(dir, 'key.json'), 'utf8')), SITE_ORIGINS: '', DB: { prepare },
+    ASSETS: { fetch: async (q) => { const f = path.join(base, path.basename(new URL(q.url).pathname)); return fs.existsSync(f) ? new Response(fs.readFileSync(f)) : new Response(null, { status: 404 }); } },
+    KV: {
+      put: async (k, v, o) => { fs.writeFileSync(kv(k), v); fs.writeFileSync(kv(k) + '.json', JSON.stringify(o.metadata)); },
+      getWithMetadata: async (k) => fs.existsSync(kv(k)) ? { value: new Uint8Array(fs.readFileSync(kv(k))).buffer, metadata: JSON.parse(fs.readFileSync(kv(k) + '.json', 'utf8')) } : { value: null, metadata: null },
+    },
+  };
+  return (req) => worker.fetch(req, env, {});
+})());
+
 http.createServer(async (q, r) => {
   try {
     const p = decodeURIComponent(q.url.split('?')[0]);
@@ -28,6 +47,12 @@ http.createServer(async (q, r) => {
       const h = {}; for (const k of ['authorization', 'content-type', 'x-store-slug']) if (q.headers[k]) h[k] = q.headers[k];
       const res = await fetch(STORE + q.url.slice(11), { method: q.method, headers: h, body: chunks.length ? Buffer.concat(chunks) : undefined });
       r.writeHead(res.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); return r.end(await res.text());
+    }
+    if (p.startsWith('/demo-app/')) {
+      const chunks = []; for await (const c of q) chunks.push(c);
+      const res = await (await loadDemo())(new Request(`http://localhost:${PORT}${q.url}`, { method: q.method, headers: q.headers, body: chunks.length ? Buffer.concat(chunks) : undefined }));
+      r.writeHead(res.status, Object.fromEntries(res.headers)); if (!res.body) return r.end();
+      return require('stream').Readable.fromWeb(res.body).on('error', () => r.destroy()).pipe(r);
     }
     if (p.startsWith('/api/')) {
       const chunks = []; for await (const c of q) chunks.push(c);
