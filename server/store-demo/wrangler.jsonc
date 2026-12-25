@@ -10,7 +10,7 @@
   "assets": { "directory": "base", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "none" },
   "d1_databases": [{ "binding": "DB", "database_name": "bigsoft-store-demo", "database_id": "683b1f40-2366-4d10-8dc6-b2f8226854db" }],
   "kv_namespaces": [{ "binding": "KV", "id": "a2af5ca0b5dd42d59065b237c96e873c" }],
-  "vars": { "SITE_ORIGINS": "https://zxcacul-rgb.github.io,https://www.bigsoft.top,https://bigsoft.top" },
+  "vars": { "SITE_ORIGINS": "https://bigsoftdistribution.com,https://www.bigsoftdistribution.com,https://zxcacul-rgb.github.io,https://www.bigsoft.top,https://bigsoft.top" },
   "observability": { "enabled": true }
   // أسرار (wrangler secret put): SIGN_KEY و SIGN_CERT و SIGN_SPKI من ‎.local/store-demo/key.json
 }

@@ -1,7 +1,7 @@
 /* إنشاء متجري (نسخة تجريبية): الشعار والاسم ← تطبيق أندرويد جاهز.
    الصورة تُجهَّز هنا داخل المتصفح (أيقونة وشعار)، والخادم يضعها في ملف التطبيق ويوقّعه. */
 (() => {
-  const $ = (id) => document.getElementById(id), API = /(github\.io|bigsoft\.top)$/.test(location.hostname) ? 'https://www.bigsoft.top/demo-app/' : 'demo-app/';
+  const $ = (id) => document.getElementById(id), API = /(github\.io|bigsoft\.top|bigsoftdistribution\.com)$/.test(location.hostname) ? 'https://www.bigsoft.top/demo-app/' : 'demo-app/';
   const UA = navigator.userAgent, ANDROID = /Android/i.test(UA), IOS = /iPhone|iPad|iPod/.test(UA) || (/Mac/.test(UA) && navigator.maxTouchPoints > 1), INAPP = ANDROID && /FBAN|FBAV|Instagram|; wv\)/.test(UA);
   const ph = document.querySelector('.phn'), KEY = 'bs-demo';
   let src = null, mode = 'contain', art = null, made = null, busy = false;
