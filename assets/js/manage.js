@@ -54,7 +54,8 @@
   /* الشرح المتحرك يُحمَّل عند أول ضغطة فقط */
   $('#how').onclick = async (e) => {
     const b = e.currentTarget; if (window.openHelp) return openHelp(); b.disabled = true;
-    const s = document.createElement('script'); s.src = 'assets/js/manage-help.js'; s.onload = () => { b.disabled = false; openHelp(); }; s.onerror = () => { b.disabled = false; s.remove(); toast('تعذّر تحميل الشرح. تحقّق من الإنترنت.', true); }; document.body.append(s);
+    const add = (f) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = `assets/js/${f}.js`; s.onload = ok; s.onerror = no; document.body.append(s); });
+    try { await add('manage-app'); await add('manage-help'); openHelp(); } catch { toast('تعذّر تحميل الشرح. تحقّق من الإنترنت.', true); } b.disabled = false;
   };
   $('#out').onclick = () => { if (dirty() && !confirm('لديك تغييرات لم تُحفظ. هل تخرج دون حفظها؟')) return; leave(); };
 
