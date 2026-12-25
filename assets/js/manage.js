@@ -36,7 +36,7 @@
 
   /* ───── الدخول والخروج ───── */
   const show = (inside) => { $('#login').hidden = inside; $('#app').hidden = !inside; $('#out').hidden = !inside; $('#back').hidden = inside; };
-  function leave(msg = '') { me = null; sessionStorage.removeItem(KEY); fams = null; saved = null; draft = {}; bar(); show(false); view.innerHTML = ''; $('#lerr').textContent = msg; $('#pass').value = ''; ($('#code').value ? $('#pass') : $('#code')).focus(); }
+  function leave(msg = '') { me = null; sessionStorage.removeItem(KEY); fams = null; V = null; got.clear(); at.clear(); saved = null; draft = {}; bar(); show(false); view.innerHTML = ''; $('#lerr').textContent = msg; $('#pass').value = ''; if ($('#pass').type === 'text') $('#eye').click(); ($('#code').value ? $('#pass') : $('#code')).focus(); }
   $('#eye').onclick = (e) => { const p = $('#pass'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; e.target.textContent = on ? 'إخفاء' : 'إظهار'; e.target.setAttribute('aria-pressed', on); };
   $('#lf').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -51,6 +51,11 @@
       await start();
     } catch (x) { er.textContent = x.message; } finally { go.disabled = false; go.textContent = 'دخول'; }
   });
+  /* الشرح المتحرك يُحمَّل عند أول ضغطة فقط */
+  $('#how').onclick = async (e) => {
+    const b = e.currentTarget; if (window.openHelp) return openHelp(); b.disabled = true;
+    const s = document.createElement('script'); s.src = 'assets/js/manage-help.js'; s.onload = () => { b.disabled = false; openHelp(); }; s.onerror = () => { b.disabled = false; s.remove(); toast('تعذّر تحميل الشرح. تحقّق من الإنترنت.', true); }; document.body.append(s);
+  };
   $('#out').onclick = () => { if (dirty() && !confirm('لديك تغييرات لم تُحفظ. هل تخرج دون حفظها؟')) return; leave(); };
 
   /* ───── الإعدادات: مسودّة تُحفظ دفعة واحدة ───── */
@@ -110,7 +115,6 @@
   /* ───── السلعة ───── */
   const ic = { box: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300zM4 7.300l8 4.400 8-4.400M12 11.700V21"/></svg>',
     dir: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 18.500v-13h6.500l2 2.500H21v10.500z"/></svg>',
-    in: '<svg class="go-in" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.500 4.500L7 10l5.500 5.500"/></svg>',
     back: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h14M12 5l6 6-6 6"/></svg>',
     find: '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9.500" cy="9.500" r="6.500"/><path d="M14.500 14.500L19 19"/></svg>',
     heart: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.500S3.500 15.300 3.500 9.300A4.700 4.700 0 0 1 12 6.600a4.700 4.700 0 0 1 8.500 2.700c0 6-8.500 11.200-8.500 11.200z"/></svg>',
@@ -120,51 +124,108 @@
   const sw = (on, label, data, off) => `<button class="sw" type="button" role="switch" aria-checked="${on}" aria-label="${esc(label)}" ${data} ${off ? 'disabled' : ''}><i></i><span>${on ? 'ظاهر' : 'مخفي'}</span></button>`;
   const fam = (id) => fams.find((f) => String(f.id) === String(id));
   const over = (f) => { for (let p = f.parentId && fam(f.parentId); p; p = p.parentId && fam(p.parentId)) if (p.hidden) return p; return null; };
-  const famRow = (f) => { const up = over(f), kids = fams.filter((x) => x.parentId === f.id).length;
-    return `<li class="row ${f.hidden || up ? 'off' : ''}"><a href="#family-${f.id}">${pic(f, 'dir')}<span class="tx"><b>${esc(f.name)}</b><small>${up ? `مخفية مع «${esc(up.name)}»` : (kids ? nF(kids) + (f.count ? '، ' : '') : '') + (f.count || !kids ? nP(f.count) : '')}</small></span>${ic.in}</a>${sw(!f.hidden && !up, 'إظهار عائلة ' + f.name, `data-f="${f.id}"`, !!up)}</li>`; };
-  const prodRow = (p) => `<li class="row ${p.hidden ? 'off' : ''}"><div>${pic(p, 'box')}<span class="tx"><b>${esc(p.name)}</b><small>${p.price > 0 ? money(p.price, val('unit')) : 'بلا سعر'}</small></span></div>${sw(!p.hidden, 'إظهار ' + p.name, `data-p="${esc(p.uuid)}"`)}</li>`;
-
-  let seq = 0, prods = [];
-  const loadProds = async (q, at) => {
-    const my = ++seq, box = $('#pl'); if (!at) { prods = []; box.innerHTML = '<p class="wait">جاري تحميل المنتجات…</p>'; } else $('#more').disabled = true;
-    try {
-      const d = await call(`products?all=1&limit=${PAGE}&offset=${at}${q}`); if (my !== seq || !box.isConnected) return;
-      prods = prods.concat(d.products); const ul = $('.list', box);
-      if (!prods.length) box.innerHTML = `<p class="none">${q.startsWith('&q') ? 'لا يوجد منتج بهذا الاسم.' : 'لا توجد منتجات هنا مباشرة.'}</p>`;
-      else { if (ul) ul.insertAdjacentHTML('beforeend', d.products.map(prodRow).join('')); else box.innerHTML = `<p class="cap">${nP(d.total)}</p><ul class="list">${d.products.map(prodRow).join('')}</ul>`;
-        $('.more', box)?.remove(); if (prods.length < d.total && d.products.length) { box.insertAdjacentHTML('beforeend', '<div class="more"><button class="btn line" id="more" type="button">عرض المزيد</button></div>'); $('#more').onclick = () => loadProds(q, prods.length); } }
-    } catch (x) { if (my !== seq || !box.isConnected) return; if (at) { $('#more').disabled = false; toast(x.message, true); } else { box.innerHTML = `<p class="none">${esc(x.message)}</p><div class="more"><button class="btn line" type="button">إعادة المحاولة</button></div>`; $('button', box).onclick = () => loadProds(q, 0); } }
+  const nested = (f) => fams.filter((x) => x.parentId === f.id);
+  /* حالة المربع: مخفي أم ظاهر، والسطر الصغير تحته */
+  const look = (o, isF) => {
+    if (!isF) return { off: o.hidden, on: !o.hidden, sub: o.price > 0 ? money(o.price, val('unit')) : 'بلا سعر' };
+    const up = over(o), kids = nested(o).length;
+    return { off: o.hidden || !!up, on: !o.hidden && !up, lock: !!up, sub: up ? 'مخفية مع «' + esc(up.name) + '»' : (kids ? nF(kids) + (o.count ? '، ' : '') : '') + (o.count || !kids ? nP(o.count) : '') };
   };
+  const card = (o) => {
+    if (o.all) return `<li class="card fam"><a href="#all">${pic({}, 'box')}<b>كل المنتجات</b></a><div class="ft"><small>${nP(total)}</small></div></li>`;
+    const isF = 'parentId' in o, l = look(o, isF), n = `<b title="${esc(o.name)}">${esc(o.name)}</b>`;
+    return `<li class="card ${isF ? 'fam' : ''} ${l.off ? 'off' : ''}">${isF ? `<a href="#family-${o.id}">${pic(o, 'dir')}${n}</a>` : `<div class="in">${pic(o, 'box')}${n}</div>`}<div class="ft"><small>${l.sub}</small>${sw(l.on, (isF ? 'إظهار عائلة ' : 'إظهار ') + o.name, isF ? `data-f="${o.id}"` : `data-p="${esc(o.uuid)}"`, l.lock)}</div></li>`;
+  };
+
+  /* ───── صفحات من المربعات: عددها بقدر ما تسعه الشاشة، بلا سحب طويل ─────
+     المنتجات تُجلب ستين ستين وتُقسَّم هنا، فالتنقّل بين الصفحات لا يطلب من الخادم إلا عند الحاجة */
+  let seq = 0, V = null, got = new Map(), pages = 1, per = 12;
+  const at = new Map();                                   /* آخر صفحة وقف عندها في كل عائلة */
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const measure = () => {
+    const g = $('#grid'), st = getComputedStyle(g), gap = parseFloat(st.columnGap), h = parseFloat(st.gridAutoRows), cols = st.gridTemplateColumns.split(' ').length;
+    const rows = Math.min(5, Math.max(innerWidth <= 820 ? 3 : 2, Math.floor((innerHeight - g.getBoundingClientRect().top - scrollY - 84 + gap) / (h + gap))));
+    per = cols * rows; return rows * (h + gap) - gap;
+  };
+  const need = async (q, a, b) => {
+    let c = got.get(q); if (!c) got.set(q, c = { total: null, rows: [], chunks: new Set() });
+    for (let i = Math.floor(a / PAGE); i <= Math.floor(Math.max(a, b - 1) / PAGE); i++) {
+      if (c.chunks.has(i) || (c.total !== null && i * PAGE >= c.total)) continue;
+      const d = await call(`products?all=1&limit=${PAGE}&offset=${i * PAGE}${q}`); c.total = d.total; d.products.forEach((p, k) => { c.rows[i * PAGE + k] = p; }); c.chunks.add(i);
+    }
+    return c;
+  };
+  const draw = async (dir = 0) => {
+    const g = $('#grid'), v = V; if (!g || !v) return; const my = ++seq, tall = measure(), n = v.fixed.length;
+    let p = at.get(v.key) || 1; const from = () => (p - 1) * per;
+    let c = v.q === null ? { total: 0, rows: [] } : got.get(v.q);
+    const ready = () => { if (!c || c.total === null) return false; for (let i = Math.max(0, from() - n); i < Math.min(c.total, from() + per - n); i++) if (!c.rows[i]) return false; return true; };
+    if (!ready()) {
+      g.style.minHeight = ''; g.innerHTML = v.fixed.slice(from(), from() + per).map(card).join('') + '<li class="card wait-c"></li>'.repeat(Math.max(1, Math.min(per, per - Math.max(0, n - from()))));
+      try { c = await need(v.q, Math.max(0, from() - n), Math.max(1, from() + per - n)); } catch (x) {
+        if (my !== seq || !g.isConnected) return; $('#pg').innerHTML = ''; g.innerHTML = `<li class="none">${esc(x.message)}<br><button class="btn line" type="button">إعادة المحاولة</button></li>`; $('.none button', g).onclick = () => draw(); return;
+      }
+      if (my !== seq || !g.isConnected) return;
+    }
+    const all = n + c.total; pages = Math.max(1, Math.ceil(all / per)); if (p > pages) { at.set(v.key, pages); return draw(dir); }
+    v.shown = v.fixed.slice(from(), from() + per).concat(c.rows.slice(Math.max(0, from() - n), Math.max(0, from() + per - n)));
+    g.innerHTML = v.shown.length ? v.shown.map(card).join('') : `<li class="none">${v.key[0] === '?' ? 'لا توجد نتيجة بهذا الاسم.' : 'لا توجد منتجات في هذه العائلة.'}</li>`;
+    g.style.minHeight = pages > 1 ? tall + 'px' : ''; pager(p);
+    if (dir && !calm.matches) g.animate([{ opacity: 0, transform: `translateX(${-dir * 36}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  };
+  const pager = (p) => {
+    const nav = $('#pg'), foc = nav.contains(document.activeElement); if (pages < 2) { nav.innerHTML = ''; return; }
+    const show = [...new Set([1, p - 1, p, p + 1, pages])].filter((x) => x >= 1 && x <= pages), out = []; let last = 0;
+    for (const x of show) { if (x - last === 2) out.push(x - 1); else if (x - last > 2) out.push(0); out.push(x); last = x; }
+    nav.innerHTML = `<button type="button" data-g="${p - 1}" class="ar" aria-label="الصفحة السابقة" ${p < 2 ? 'disabled' : ''}>${ic.back}</button>${out.map((x) => x ? `<button type="button" data-g="${x}" aria-label="الصفحة ${x}" ${x === p ? 'aria-current="page"' : ''}>${x}</button>` : '<span>…</span>').join('')}<button type="button" data-g="${p + 1}" class="ar nx" aria-label="الصفحة التالية" ${p >= pages ? 'disabled' : ''}>${ic.back}</button>`;
+    if (foc) $('[aria-current]', nav).focus({ preventScroll: true });
+  };
+  const turn = (p) => {
+    const old = at.get(V.key) || 1; if (p < 1 || p > pages || p === old) return; at.set(V.key, p); draw(p > old ? 1 : -1);
+    const top = $('#grid').getBoundingClientRect().top; if (top < 70) scrollTo({ top: scrollY + top - 84, behavior: calm.matches ? 'auto' : 'smooth' });
+  };
+  view.addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (b) turn(+b.dataset.g); });
+  /* على الهاتف: سحبة جانبية تقلب الصفحة */
+  let tx = 0, ty = 0; view.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  view.addEventListener('touchend', (e) => { if (!V || !$('#grid')?.contains(e.target)) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) turn((at.get(V.key) || 1) + (dx > 0 ? 1 : -1)); }, { passive: true });
+  let rz, rw = innerWidth, rh = innerHeight; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
+    /* شريط عنوان الهاتف يغيّر الارتفاع قليلاً أثناء التصفّح: لا نعيد التقسيم لأجله */
+    if (!$('#grid') || !V?.shown || (innerWidth === rw && Math.abs(innerHeight - rh) < 130)) return; rw = innerWidth; rh = innerHeight;
+    const first = ((at.get(V.key) || 1) - 1) * per; measure(); at.set(V.key, Math.floor(first / per) + 1); draw(); }, 200); });
+
+  const GRID = '<ul class="grid" id="grid"></ul><nav class="pg" id="pg" aria-label="الصفحات"></nav>';
   const items = (id) => {
-    seq++; const f = id && id !== 'all' ? fam(id) : null; if (id && id !== 'all' && !f) { location.replace('#items'); return; }
+    const f = id && id !== 'all' ? fam(id) : null; if (id && id !== 'all' && !f) { location.replace('#items'); return; }
     if (!id) {
-      const roots = fams.filter((x) => x.parentId == null);
-      view.innerHTML = `<div class="find">${ic.find}<input type="search" id="q" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج" autocomplete="off"></div><div id="tree"><ul class="list">${roots.map(famRow).join('')}<li class="row"><a href="#all">${pic({}, 'box')}<span class="tx"><b>كل المنتجات</b><small>${nP(total)}</small></span>${ic.in}</a></li></ul><p class="foot">ما تخفيه هنا يختفي من موقع متجرك ومن تطبيق زبائنك خلال دقائق، ويبقى كما هو في برنامج الحاسوب والهاتف.</p></div><div id="pl"></div>`;
-      let t; $('#q').addEventListener('input', (e) => { clearTimeout(t); const q = e.target.value.trim(); $('#tree').hidden = !!q; if (!q) { seq++; $('#pl').innerHTML = ''; } else t = setTimeout(() => loadProds('&q=' + encodeURIComponent(q), 0), 300); });
+      const root = { key: 'root', fixed: [...fams.filter((x) => x.parentId == null), { all: true }], q: null };
+      view.innerHTML = `<div class="find">${ic.find}<input type="search" id="q" placeholder="ابحث عن منتج أو عائلة" aria-label="ابحث عن منتج أو عائلة" autocomplete="off"></div>${GRID}<p class="foot">ما تخفيه هنا يختفي من موقع متجرك ومن تطبيق زبائنك خلال دقائق، ويبقى كما هو في برنامج الحاسوب والهاتف.</p>`;
+      V = root; draw();
+      let t; $('#q').addEventListener('input', (e) => { clearTimeout(t); const q = e.target.value.trim(); if (!q) { V = root; draw(); return; }
+        t = setTimeout(() => { V = { key: '?' + q, fixed: fams.filter((x) => x.name.toLowerCase().includes(q.toLowerCase())), q: '&q=' + encodeURIComponent(q) }; at.delete(V.key); draw(); }, 300); });
       return;
     }
-    const kids = f ? fams.filter((x) => x.parentId === f.id) : [], up = f && (f.hidden ? f : over(f));
-    view.innerHTML = `<div class="crumb"><a href="${f?.parentId ? '#family-' + f.parentId : '#items'}" aria-label="رجوع">${ic.back}</a><h2>${f ? esc(f.name) : 'كل المنتجات'}</h2>${f ? sw(!up, 'إظهار عائلة ' + f.name, `data-f="${f.id}"`, !!over(f)) : ''}</div>${up ? `<p class="tip">${up === f ? 'هذه العائلة مخفية' : `هذه العائلة مخفية مع «${esc(up.name)}»`}، وكل ما بداخلها لا يظهر للزبون.</p>` : ''}${kids.length ? `<ul class="list">${kids.map(famRow).join('')}</ul>` : ''}<div id="pl"></div>`;
-    loadProds(f ? '&family=' + encodeURIComponent(f.name) : '', 0);
+    view.innerHTML = `<div class="crumb"><a href="${f?.parentId ? '#family-' + f.parentId : '#items'}" aria-label="رجوع">${ic.back}</a><h2>${f ? esc(f.name) : 'كل المنتجات'}</h2>${f ? sw(true, 'إظهار عائلة ' + f.name, `data-f="${f.id}"`) : ''}</div><p class="tip" id="tip" hidden></p>${GRID}`;
+    V = { key: f ? 'f' + f.id : 'all', fam: f, fixed: f ? nested(f) : [], q: f ? '&family=' + encodeURIComponent(f.name) : '' }; sync(); draw();
+  };
+  /* بعد كل تبديل: نحدّث المربعات الظاهرة في مكانها دون إعادة رسمها */
+  const sync = () => {
+    const f = V?.fam, up = f && (f.hidden ? f : over(f)), tip = $('#tip');
+    if (tip) { tip.hidden = !up; tip.textContent = up ? (up === f ? 'هذه العائلة مخفية' : 'هذه العائلة مخفية مع «' + up.name + '»') + '، وكل ما بداخلها لا يظهر للزبون.' : ''; }
+    $$('.sw[data-f],.sw[data-p]', view).forEach((b) => {
+      const isF = 'f' in b.dataset, o = isF ? fam(b.dataset.f) : V.shown?.find((p) => p.uuid === b.dataset.p); if (!o) return;
+      const l = look(o, isF), c = b.closest('.card'); flip(b, l.on); b.disabled = !!l.lock; if (c) { c.classList.toggle('off', l.off); $('small', c).innerHTML = l.sub; }
+    });
   };
   const busy = new Set();
   view.addEventListener('click', async (e) => {
     const b = e.target.closest('.sw[data-f],.sw[data-p]'); if (!b) return;
-    const isF = 'f' in b.dataset, key = isF ? b.dataset.f : b.dataset.p, o = isF ? fam(key) : prods.find((p) => p.uuid === key); if (!o || busy.has(key)) return;
-    const paint = () => { const at = scrollY; if (isF) repaintFam(); else { const li = b.closest('.row'); li.classList.toggle('off', o.hidden); b.setAttribute('aria-checked', !o.hidden); b.lastChild.textContent = o.hidden ? 'مخفي' : 'ظاهر'; } scrollTo(0, at); };
-    const v = !o.hidden; o.hidden = v; busy.add(key); paint();
-    try { await call('categories', { action: 'setHidden', kind: isF ? 'family' : 'product', key, uuid: isF ? o.uuid : '', value: v }); toast(v ? `أُخفي «${o.name}» عن الزبائن` : `«${o.name}» ظاهر للزبائن`); }
-    catch (x) { o.hidden = !v; if (me) { paint(); toast(x.message, true); } } finally { busy.delete(key); }
+    const isF = 'f' in b.dataset, key = isF ? b.dataset.f : b.dataset.p, o = isF ? fam(key) : V.shown.find((p) => p.uuid === key); if (!o || busy.has(key)) return;
+    const v = !o.hidden; o.hidden = v; busy.add(key); sync();
+    try { await call('categories', { action: 'setHidden', kind: isF ? 'family' : 'product', key, uuid: isF ? o.uuid : '', value: v }); toast(v ? `أُخفي «${o.name}» عن الزبائن` : `«${o.name}» ظاهر للزبائن`);
+      /* المنتج نفسه قد يكون محمّلاً من عائلة أخرى أو من البحث */
+      if (!isF) for (const c of got.values()) for (const p of c.rows) if (p?.uuid === key) p.hidden = v; }
+    catch (x) { o.hidden = !v; if (me) { sync(); toast(x.message, true); } } finally { busy.delete(key); }
   });
-  /* بعد تبديل عائلة: نعيد رسم العائلات فقط ونُبقي المنتجات المحمّلة مكانها */
-  const repaintFam = () => {
-    const id = location.hash.match(/^#family-(\d+)/)?.[1], foc = document.activeElement?.dataset?.f;
-    if (!id) { const ul = $('#tree .list'), last = ul.lastElementChild; ul.innerHTML = fams.filter((x) => x.parentId == null).map(famRow).join(''); ul.append(last); }
-    else { const f = fam(id), up = f.hidden ? f : over(f), c = $('.crumb .sw'); c.outerHTML = sw(!up, 'إظهار عائلة ' + f.name, `data-f="${f.id}"`, !!over(f)); $('.tip')?.remove();
-      if (up) $('.crumb').insertAdjacentHTML('afterend', `<p class="tip">${up === f ? 'هذه العائلة مخفية' : `هذه العائلة مخفية مع «${esc(up.name)}»`}، وكل ما بداخلها لا يظهر للزبون.</p>`);
-      const ul = $('#view > .list'); if (ul) ul.innerHTML = fams.filter((x) => x.parentId === f.id).map(famRow).join(''); }
-    if (foc) $(`.sw[data-f="${foc}"]`)?.focus({ preventScroll: true });
-  };
 
   /* ───── الألوان ───── */
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), hex = (a) => '#' + a.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('');
@@ -204,8 +265,8 @@
   /* ───── التواصل ───── */
   const flip = (b, on) => { b.setAttribute('aria-checked', on); b.lastChild.textContent = on ? 'ظاهر' : 'مخفي'; };
   const social = () => {
-    view.innerHTML = `<section class="pane"><h2>وسائل التواصل</h2><p>تظهر لزبائنك في تطبيق المتجر.</p>${SOC.map(([k, t, ph, ty]) => `<div class="soc" data-k="${k}"><div><label for="s-${k}">${t}</label><input id="s-${k}" data-s="${k}" type="text" inputmode="${ty}" placeholder="${ph}" value="${esc(val(`soc.${k}.v`))}" autocomplete="off" spellcheck="false"><p class="no" role="alert"></p></div>${sw(val(`soc.${k}.on`), 'إظهار ' + t, `data-t="soc.${k}.on"`)}</div>`).join('')}</section>
-      <section class="pane"><h2>أين تظهر؟</h2>${[['drawer', 'في القائمة الجانبية'], ['login', 'في شاشة الدخول']].map(([k, t]) => `<div class="chk"><span>${t}</span>${sw(val('show.' + k), t, `data-t="show.${k}"`)}</div>`).join('')}</section>`;
+    view.innerHTML = `<div class="cols"><section class="pane"><h2>وسائل التواصل</h2><p>تظهر لزبائنك في تطبيق المتجر.</p>${SOC.map(([k, t, ph, ty]) => `<div class="soc" data-k="${k}"><div><label for="s-${k}">${t}</label><input id="s-${k}" data-s="${k}" type="text" inputmode="${ty}" placeholder="${ph}" value="${esc(val(`soc.${k}.v`))}" autocomplete="off" spellcheck="false"><p class="no" role="alert"></p></div>${sw(val(`soc.${k}.on`), 'إظهار ' + t, `data-t="soc.${k}.on"`)}</div>`).join('')}</section>
+      <section class="pane"><h2>أين تظهر؟</h2>${[['drawer', 'في القائمة الجانبية'], ['login', 'في شاشة الدخول']].map(([k, t]) => `<div class="chk"><span>${t}</span>${sw(val('show.' + k), t, `data-t="show.${k}"`)}</div>`).join('')}</section></div>`;
   };
   view.addEventListener('click', (e) => { const b = e.target.closest('.sw[data-t]'); if (b) { const v = !val(b.dataset.t); set(b.dataset.t, v); flip(b, v); } });
 
@@ -217,7 +278,7 @@
   /* ───── التنقّل ───── */
   const tab = () => { const h = location.hash; return /^#(colors|social|price)$/.test(h) ? h.slice(1) : 'items'; };
   const render = () => {
-    if (!me || !fams) return; const t = tab(), h = location.hash; view.onclick = null;
+    if (!me || !fams) return; seq++; V = null; const t = tab(), h = location.hash; view.onclick = null;
     $$('.tabs a').forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + t));
     if (t === 'colors') colors(); else if (t === 'social') social(); else if (t === 'price') price(); else items(h === '#all' ? 'all' : h.match(/^#family-(\d+)/)?.[1]);
   };
@@ -226,7 +287,7 @@
     show(true); view.innerHTML = '<p class="wait">جاري تحميل متجرك…</p>';
     try {
       const [c, s, st] = await Promise.all([call('categories?all=1'), call('site-settings'), call('store').catch(() => ({}))]);
-      fams = c.families; total = c.products ?? 0; saved = s.settings || {}; draft = {}; $('#sname').textContent = st.name || 'متجري'; render();
+      got.clear(); fams = c.families; total = c.products ?? 0; saved = s.settings || {}; draft = {}; $('#sname').textContent = st.name || 'متجري'; render();
     } catch (x) { if (!me) return; view.innerHTML = `<p class="none">${esc(x.message)}</p><div class="more"><button class="btn line" type="button">إعادة المحاولة</button></div>`; $('.more button').onclick = start; }
   };
   if (me?.token) start(); else { show(false); $('#code').focus({ preventScroll: true }); }

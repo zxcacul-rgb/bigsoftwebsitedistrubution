@@ -12,3 +12,4 @@
 تتصل بخادم المتاجر https://www.bigsoft.top/api/ (مشروع DigiSoftApp01/bigwebstore).
 إذا تغيّر نطاق هذا الموقع: أضفه إلى BWS_PANEL_ORIGINS في bigwebstore/wrangler.jsonc وأعد نشر الخادم، وإلا رُفض الاتصال.
 محلياً: serve.js يمرّر store-api/ إلى الخادم نفسه (أو إلى STORE_API إن ضُبط).
+الشرح المتحرك «كيف أدخل؟»: assets/js/manage-help.js (نصوص الخطوات في أعلى الملف). يُحمَّل عند الضغط على الزر فقط.
