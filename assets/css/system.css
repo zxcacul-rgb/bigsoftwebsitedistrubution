@@ -25,7 +25,7 @@ html{scroll-behavior:auto;scrollbar-width:none}html::-webkit-scrollbar{display:n
 .acts3 li{flex:var(--f)}.ctl .acts3 button{display:block;width:100%;padding:12px 0 6px;font-size:14.500px;font-weight:600;line-height:1.5;color:var(--mut);text-align:start}.ctl .acts3 button[data-on]{color:var(--ink)}
 .acts3 i{display:block;height:6px;margin-bottom:5px;border-radius:3px;background:#d3dac9;overflow:hidden}.acts3 i::after{content:"";display:block;height:100%;border-radius:3px;background:var(--green);transform:scaleX(var(--p,0));transform-origin:100% 0}
 /* الزر الكبير: قبل البداية فقط، حتى لا يغطي الشاشة عند الإيقاف المؤقت */
-.bigp{position:absolute;z-index:6;left:50%;top:calc(50svh + 40px);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:14px;opacity:0;transition:opacity .3s,visibility 0s}.ready .bigp{opacity:1}
+.bigp{position:absolute;z-index:6;left:50%;top:calc(50svh + 40px);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:14px;opacity:0;transition:opacity .3s,visibility 0s}.ready .bigp{opacity:1}html:not(.ready) .bigp{visibility:hidden}
 .bigp span{display:grid;place-items:center;width:116px;height:116px;border-radius:50%;background:var(--green);color:#0d1a0f;box-shadow:0 0 0 9px #f3f5f0d9;transition:transform .3s cubic-bezier(.2,.8,.2,1)}.bigp svg{margin-left:9px}.bigp:hover span{transform:scale(1.06)}
 .bigp b{padding:7px 20px;border-radius:22px;background:var(--slate);color:#fff;font-weight:600;font-size:18px}
 .begun .bigp{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}

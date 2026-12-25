@@ -250,7 +250,7 @@
   const pause = () => { on = false; html.classList.remove('wait'); hush(); mode(); };
   /* انتقال ناعم بين مشهدين بعيدين */
   const swap = (fn) => { if (calm) return fn(); gsap.killTweensOf(eye, 'opacity'); gsap.to(eye, { opacity: 0, duration: 0.2, onComplete: () => { fn(); gsap.to(eye, { opacity: 1, duration: 0.35 }); } }); };
-  const start = () => { load(); if (begun) return go(); begun = true; down = false; p = 0; if (scrollY > 4) glide(0, 0.7); on = true; mode(); swap(() => { draw(true); if (on) go(); }); };
+  const start = () => { if (!tl) return; /* المشهد لم يجهز بعد */ load(); if (begun) return go(); begun = true; down = false; p = 0; if (scrollY > 4) glide(0, 0.7); on = true; mode(); swap(() => { draw(true); if (on) go(); }); };
   const toggle = () => (on ? pause() : start());
   const seek = (to) => { load(); on = false; hush(); begun = true; down = false; if (scrollY > 4) glide(0, 0.7); swap(() => { p = to; draw(true); go(); }); };
   play.onclick = big.onclick = toggle; view.addEventListener('click', (e) => { if (begun && !e.target.closest('button,a')) toggle(); });
