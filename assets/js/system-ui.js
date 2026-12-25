@@ -53,7 +53,7 @@
     </section>
     <div class="shade"></div>
     <div class="sheet"><div class="sh1">${m('local_shipping', 24, '#303f9f')}<b>تحويل مباشر&nbsp; (3)</b><span class="spZ"></span><span class="allq">${m('done_all', 17)}كل الكميات</span></div>
-      <div class="ft2"><span class="of"><small>من</small>المخزن الرئيسي${m('arrow_drop_down', 22, '#616161')}</span>${m('arrow_back', 18, '#424242')}<span class="of"><small>إلى</small>مخزن كريم${m('arrow_drop_down', 22, '#616161')}</span></div>
+      <div class="ft2"><span class="of"><small>من</small>المخزن الرئيسي${m('arrow_drop_down', 22, '#616161')}</span>${m('arrow_back', 18, '#424242')}<span class="of towh"><small>إلى</small><em>مخزن كريم</em>${m('arrow_drop_down', 22, '#616161')}</span></div>
       ${P.slice(0, 3).map(([n, , c, , , q], i) => `<div class="lnZ"><b>${n}</b><small>المتوفّر: ${q * c} قطعة (${q} صندوق × ${c})</small><div><span class="of"><small>وحدة</small><u class="su${i}"></u></span><span class="of"><small>صندوق</small><u class="sb${i}"></u></span></div></div>`).join('')}
       <div class="bt3"><span class="sv3">${m('save_outlined', 16)}حفظ</span><span>${m('print_outlined', 16)}طباعة</span><span class="f">${m('print', 16)}حفظ وطباعة</span></div></div>
     <div class="snk sk1">✅ تم التحويل بنجاح — 3 منتج</div></div></div>`;

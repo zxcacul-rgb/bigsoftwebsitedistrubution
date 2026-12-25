@@ -3,7 +3,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const STORE = process.env.STORE_API || 'https://www.bigsoft.top/api/'; // خادم المتاجر لصفحة «إدارة متجري»
 const PORT = +process.env.PORT || 5178, DATA = process.env.COMMENTS_DB || path.join(__dirname, '.local', 'comments.db');
-const T = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4' };
+const T = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg' };
 
 /* قاعدة محلية بنفس واجهة D1 */
 let api;
@@ -36,6 +36,12 @@ http.createServer(async (q, r) => {
     }
     const f = path.join(__dirname, path.normalize(p).replace(/[\\/]$/, '/index.html'));
     if (!f.startsWith(__dirname) || /[\\/]\./.test(f.slice(__dirname.length))) return r.writeHead(403).end();
-    fs.readFile(f, (e, d) => e ? r.writeHead(404).end() : r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(d));
+    fs.readFile(f, (e, d) => {
+      if (e) return r.writeHead(404).end();
+      const h = { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' }, m = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || '');
+      if (!m || +m[1] >= d.length) return r.writeHead(200, h).end(d);
+      const a = +m[1], z = Math.min(m[2] ? +m[2] : d.length - 1, d.length - 1);
+      r.writeHead(206, { ...h, 'Content-Range': `bytes ${a}-${z}/${d.length}` }).end(d.subarray(a, z + 1));
+    });
   } catch (e) { console.error(e); if (!r.headersSent) r.writeHead(500); r.end(); }
 }).listen(PORT, '127.0.0.1');

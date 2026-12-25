@@ -1,18 +1,33 @@
 /* ─────────────────────────────────────────────
-   صفحة «كيف يعمل النظام»: التمرير يحرّك خطاً زمنياً واحداً.
-   • STEP: بداية كل خطوة ومدّتها (وحدة زمن = PX من ارتفاع الشاشة).
-   • shot(): أين تنظر الكاميرا. للشاشات العريضة لقطة، وللهاتف لقطة أقرب.
-   • N: كل الأعداد (الكميات، مكان الشاحنة…)، تُكتب على الشاشات في paint().
+   صفحة «كيف يعمل النظام»: عرض يعمل بزر تشغيل، كأنه فيديو، لكنه مرسوم مباشرة.
+   • VOICE: ملف الصوت وبداية كل فقرة فيه بالثواني. الصوت هو الساعة التي تقود الحركة.
+   • KEY: لكل خطوة [ثانية في الصوت، مكان الحركة داخل الخطوة]. هكذا تقع كل ضغطة على كلمتها.
+   • LEN: طول الحركة داخل كل خطوة (وحدة داخلية). shot(): أين تنظر الكاميرا، لقطة للشاشة العريضة وأخرى للهاتف.
+   • N: كل الأعداد (الكميات، مكان الشاحنة…)، تُكتب على الشاشات في write().
    • press(): الإصبع يضغط دائماً وسط العنصر، ومكانه مقاس من الشاشة نفسها.
    ───────────────────────────────────────────── */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const { P } = SYS, view = $('#view'), world = $('#world'), eye = $('#eye'), story = $('#story'), lis = $$('#steps li'), acts = $$('#acts a');
-  const LEN = [1, 2.4, 1.7, 3.9, 3.6, 2.8, 2.2, 2.2, 4.4, 3.4, 4.2, 1.8], AT = []; LEN.reduce((a, l, i) => ((AT[i] = a), a + l), 0);
+  const { P } = SYS, view = $('#view'), world = $('#world'), eye = $('#eye'), lis = $$('#steps li'), acts = $$('#acts button'), say = $('.say'), ctl = $('#ctl');
+  const LEN = [1, 2.4, 1.7, 4.4, 3.6, 2.8, 2.2, 2.2, 4.4, 3.4, 4.2, 1.8], AT = []; LEN.reduce((a, l, i) => ((AT[i] = a), a + l), 0);
   const END = AT[11] + LEN[11], HOLD = LEN.map((l, i) => AT[i] + (i ? l - 0.16 : 0));
   gsap.config({ force3D: false }); /* لا طبقة رسم لكل عنصر صغير: أخف على الهاتف */
-  const PX = 0.5;
+  const VOICE = { src: 'assets/audio/system.mp3', at: [0, 10.78, 24.03, 32.68, 43.99, 54.19, 62.56, 71.79, 80.62, 93.4, 102.18, 115.49, 123.93], end: 138.48 };
+  const KEY = [
+    [[0, 0]],
+    [[10.6, -0.15], [12, 0.38], [18, 1.8], [23, 2.12]],
+    [[23.8, -0.06], [28.5, 1.15], [31.8, 1.48]],
+    [[32.5, -0.05], [33.7, 0.68], [35.2, 1.47], [36.2, 2], [38.1, 2.82], [39.6, 3.2], [42.6, 3.76], [43.5, 4.2]],
+    [[43.9, 0], [45, 0.5], [46.4, 1.02], [47.4, 1.62], [49.1, 2.3], [51.6, 3.1], [53.5, 3.42]],
+    [[53.9, -0.1], [55, 0.55], [57.2, 1.1], [59.2, 1.34], [61, 2.02], [62, 2.6]],
+    [[62.4, -0.15], [64.4, 0.66], [66.4, 1.2], [68.4, 1.62], [69.4, 2], [71.3, 2.15]],
+    [[71.7, 0], [75.6, 1.1], [76.4, 1.4], [77.6, 1.84], [79.8, 2.12]],
+    [[80.4, 0], [82.7, 0.54], [84.6, 1.29], [85.4, 1.54], [86.9, 2.09], [88.2, 2.85], [89.2, 3.35], [90.8, 3.83], [91.7, 4.25]],
+    [[92, -0.05], [95.9, 1.72], [97.4, 2.33], [99, 2.75], [100.8, 3.08]],
+    [[101.8, -0.3], [105.2, 0.65], [107.4, 1.1], [108.6, 1.5], [110.3, 2.41], [112.2, 3.37], [113.9, 4.12]],
+    [[115.3, 0.08], [118, 0.6], [121.5, 1.4], [123.93, 1.79]],
+  ];
   /* الكميات بالصناديق */
   const MAIN = P.map((p) => p[5]), KAR = P.map((p) => p[6]), OTH = [0, 0, 9, 4, 10], SHIP = [10, 8, 6];
 
@@ -33,11 +48,10 @@
       <div class="fx"></div><i class="fgr"></i>`;
     dom = { pc: $$('[data-pc]', world), pp: $$('[data-pp]', world), chips: $$('.inv .whs .chip', world), trk: $('.trk', world), tb: $('.tbZ', world), wh: $$('.wh', world), cnt: $('.cnt', world), oc: $('.oc', world), ql: $('.ql', world), tv: $('.tv', world), bpv: $('.bpv', world), cb1: $('.cb1', world), su: $$('[class^=su]', world), sb: $$('[class^=sb]', world).filter((e) => /^sb\d$/.test(e.className)),
       ph: ['a', 'b', 'c'].map((k) => P.slice(0, 5).map((_, i) => ({ u: $(`[data-u="${k}${i}"]`, world), b: $(`[data-b="${k}${i}"]`, world), c: $(`[data-c="${k}${i}"]`, world) }))) };
-    /* منطقة العرض: يسار النص في الحاسوب، وفوقه في الهاتف */
-    box = wide ? { x: 24, y: 92, w: W * (W <= 1080 ? 0.56 : 0.6) - 40, h: H - 128 } : { x: 6, y: 74, w: W - 12, h: H - $('.say').offsetHeight - 92 };
-    story.style.height = END * PX * H + H + 'px'; total = END * PX * H;
+    /* منطقة العرض: بين الكلام في الأعلى وأزرار التشغيل في الأسفل */
+    { const y = say.offsetHeight + 10, m = wide ? 24 : 6; box = { x: m, y, w: W - 2 * m, h: H - y - (innerHeight - ctl.getBoundingClientRect().top) - 12 }; }
 
-    N = { swap: AT[11] + 0.24, m0: MAIN[0], m1: MAIN[1], m2: MAIN[2], k0: 0, k1: 0, k2: 0, o0: 0, o1: 0, o2: 0, sel: 0, s0: 0, s1: 0, s2: 0, wh: 0, tx: 1050, dir: -1, q: 0, cart: 0, ord: 0 };
+    N = { swap: AT[11] + 0.24, m0: MAIN[0], m1: MAIN[1], m2: MAIN[2], k0: 0, k1: 0, k2: 0, o0: 0, o1: 0, o2: 0, sel: 0, s0: 0, s1: 0, s2: 0, wh: 0, tx: 2300, dir: -1, q: 0, cart: 0, ord: 0 };
     write(N); /* النصوص أولاً، فالمقاسات بعدها صحيحة */
     const wr = world.getBoundingClientRect();
     /* مواضع العناصر قبل أي حركة */
@@ -50,19 +64,19 @@
     const shot = (t, d, r, m) => shots.push({ t, d, c: cam(wide || !m ? r : m) });
     const scr = (x, y, k) => (a, b, w, h) => ({ x: x + a * k, y: y + b * k, w: w * k, h: h * k });
     const PC = scr(12, 12, 0.7625), KA = scr(-540 + 7.7, 201 + 7.7, 0.549), ST = scr(-2400 + 11.2, -9 + 11.2, 0.7995), LP = scr(-3888, 58, 0.8203);
-    const pcAll = { x: -30, y: -20, w: 1060, h: 780 }, crowd = { x: -1240, y: -190, w: 2290, h: 960 }, trio = { x: -1250, y: 60, w: 980, h: 760 }, kaAll = { x: -580, y: 95, w: 330, h: 640 }, stAll = { x: -2440, y: -40, w: 430, h: 790 }, lapAll = { x: -3985, y: 20, w: 1400, h: 740 };
+    const pcAll = { x: -30, y: -20, w: 1060, h: 780 }, crowd = { x: -1240, y: -190, w: 2290, h: 960 }, trio = { x: -1250, y: 60, w: 980, h: 760 }, kaAll = { x: -580, y: 95, w: 330, h: 640 }, stAll = { x: -2440, y: -40, w: 430, h: 790 }, lapAll = { x: -3985, y: 30, w: 1400, h: 720 };
 
     /* الحالة الأولى */
     const g = gsap, S = (s, v) => g.set($$(s, world), v);
     const fx = $('.fx', world), mk = (c, h) => { const e = document.createElement('div'); e.className = c; e.innerHTML = h || ''; fx.append(e); return e; };
     const f = $('.fgr', world); g.set(f, { x: 0, y: 0, scale: 1 });
     const pos = {}; ['.r0', '.r1', '.r2'].forEach((r) => (pos[r] = mid(r + ' .th2')));
-    const need = ['.r0 .th2', '.r1 .th2', '.r2 .th2', '.go', '.sv3', '.mine .lgo', '.c0 .ad', '.bp', '.q2 i', '.prods .cpl', '.ob', '.o1', '.okb', '.f0', '.w0 i', '.wgo', '.sb0'].concat(['a', 'b', 'c'].flatMap((k) => [0, 1, 2].map((i) => `[data-c="${k}${i}"] .im`)), [...Array(9)].map((_, i) => `.fc:nth-child(${i + 1}) span`)); need.forEach(M);
+    const need = ['.r0 .th2', '.r1 .th2', '.r2 .th2', '.go', '.towh', '.sv3', '.mine .lgo', '.c0 .ad', '.bp', '.q2 i', '.prods .cpl', '.ob', '.o1', '.okb', '.f0', '.w0 i', '.wgo', '.sb0'].concat(['a', 'b', 'c'].flatMap((k) => [0, 1, 2].map((i) => `[data-c="${k}${i}"] .im`)), [...Array(9)].map((_, i) => `.fc:nth-child(${i + 1}) span`)); need.forEach(M);
 
     S('.r0,.r1,.r2', { opacity: 0, '--b': '#ffffff' }); S('.r3,.r4,.r5', { y: -216 }); S('.sheet', { yPercent: 100 }); S('.link path', { strokeDasharray: 2400, strokeDashoffset: 2400 });
     S('.d-a,.d-b,.d-c', { y: 120, autoAlpha: 0 }); S('.pl4', { scale: 0 }); S('.qsh', { yPercent: 100 }); S('.dlg2', { scale: 0.8, opacity: 0 });
     S('.mine .lgo', { scale: 0 }); S('.mine b i', { opacity: 0, y: 14 }); S('.fc .pi', { scale: 0, transformOrigin: '50% 60%' }); S('.fc b', { opacity: 0 });
-    S('.ocd', { y: 40 }); g.set(dom.trk, { x: N.tx });
+    S('.ocd', { y: 40 }); S('.d-lap', { opacity: 0 }); g.set(dom.trk, { x: N.tx });
 
     tl = g.timeline({ paused: true, defaults: { ease: 'power2.inOut', duration: 0.4 } });
     const to = (s, v, t) => tl.to(typeof s === 'string' ? $$(s, world) : s, v, t), num = (v, t, d = 0.4, ease = 'power1.inOut') => tl.to(N, { ...v, duration: d, ease }, t);
@@ -83,7 +97,7 @@
     let t;
 
     /* 0 ─ العنوان */
-    shot(0, 0, { x: -90, y: -110, w: 1470, h: 890 }, { x: -20, y: -60, w: 1360, h: 860 });
+    shot(0, 0, { x: -90, y: -110, w: 1470, h: 890 }, { x: -20, y: -60, w: 1360, h: 860 }); shot(0.1, 0.8, { x: -40, y: -20, w: 1370, h: 780 }, { x: -20, y: -20, w: 1345, h: 780 }); num({ tx: 1050 }, 0.04, 0.74, 'power2.out');
     /* 1 ─ السلعة تدخل المخزن الرئيسي */
     t = AT[1]; shot(t - 0.25, 0.7, { x: 60, y: -20, w: 1290, h: 780 }, PC(640, 50, 700, 780));
     [2, 1, 0].forEach((i, n) => { const a = t + 0.4 + n * 0.42, e = fly(tile(i), wide ? cab(1050) : { x: 1040, y: 560 }, { x: pos['.r0'].x, y: pos['.r0'].y }, a, 0.5, 0.8, 90);
@@ -98,10 +112,12 @@
     t = AT[3]; to('.link:not(.lk2)', { opacity: 0, duration: 0.3 }, t - 0.1); shot(t - 0.2, 0.7, pcAll, PC(640, 50, 660, 620)); num({ tx: 1700, dir: 1 }, t - 0.2, 0.5, 'power2.in'); num({ dir: -1 }, t + 1.7, 0.1, 'none');
     to('.sel', { opacity: 1, duration: 0.12 }, t + 0.72); at = null;
     [0, 1, 2].forEach((i) => { const e = press(`.r${i} .th2`, t + [0.4, 0.84, 1.2][i], i ? 0.18 : 0.26); to(`.r${i} .ck`, { opacity: 1, duration: 0.08 }, e); to(`.r${i}`, { '--b': '#e3f2fd', duration: 0.08 }, e); num({ sel: i + 1 }, e, 0.01, 'none'); });
-    let e = press('.go', t + 1.56, 0.28); lift(e + 0.1); shot(e + 0.05, 0.4, PC(240, 40, 800, 740), PC(362, 150, 556, 610));
+    let e = press('.go', t + 1.56, 0.28); lift(e + 0.1); shot(e + 0.05, 0.4, PC(240, 110, 800, 668), PC(362, 150, 556, 610));
     flip('.sheet', e); to('.scr2>.shade', { opacity: 1, duration: 0.25 }, e); to('.sheet', { yPercent: 0, duration: 0.35, ease: 'power3.out' }, e);
     [0, 1, 2].forEach((i) => num({ ['s' + i]: SHIP[i] }, e + 0.45 + i * 0.16, 0.16));
-    e = press('.sv3', e + 0.95, 0.28); lift(e + 0.08); to('.sheet', { yPercent: 101, duration: 0.25 }, e + 0.12); to('.scr2>.shade,.sel,.ck', { opacity: 0, duration: 0.2 }, e + 0.12); to('.r0,.r1,.r2', { '--b': '#ffffff', duration: 0.1 }, e + 0.12); to('.sk1', { opacity: 1, duration: 0.12 }, e + 0.3);
+    /* مخزن الموزّع */
+    g.set($('.towh em', world), { opacity: 0 }); e = press('.towh', e + 0.96, 0.25); to('.towh', { '--l': '#303f9f', duration: 0.08 }, e); to('.towh em', { opacity: 1, duration: 0.12 }, e);
+    e = press('.sv3', e + 0.2, 0.28); lift(e + 0.08); to('.sheet', { yPercent: 101, duration: 0.25 }, e + 0.12); to('.scr2>.shade,.sel,.ck', { opacity: 0, duration: 0.2 }, e + 0.12); to('.r0,.r1,.r2', { '--b': '#ffffff', duration: 0.1 }, e + 0.12); to('.sk1', { opacity: 1, duration: 0.12 }, e + 0.3);
     /* 4 ─ الكمية تسافر */
     t = AT[4]; to('.sk1', { opacity: 0, duration: 0.15 }, t + 0.25); shot(t - 0.25, 0.65, { x: -570, y: -20, w: 1620, h: 780 }, { x: 200, y: 40, w: 830, h: 720 }); drive(560, t - 0.1, 0.55);
     [0, 1, 2].forEach((i) => { fly(tile(i), M(`.r${i} .th2`), cab(560), t + 0.5 + i * 0.13, 0.4, 0.8, 40); num({ ['m' + i]: MAIN[i] - SHIP[i] }, t + 0.5 + i * 0.13, 0.35); });
@@ -145,7 +161,7 @@
     to('.o1', { opacity: 1, duration: 0.2 }, t + 1.7); num({ ord: 1 }, t + 1.7, 0.01, 'none');
     if (!wide) shot(t + 2, 0.35, pcAll, PC(310, 190, 660, 560)); to('.ocd', { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, t + 2.05); e = press('.okb', t + 2.4, 0.28); lift(e + 0.06); to('.ocd', { opacity: 0, duration: 0.15 }, e + 0.12); to('.sk2', { opacity: 1, duration: 0.15 }, e + 0.16);
     /* 10 ─ الموقع */
-    t = AT[10]; shot(t - 0.25, 1.05, lapAll, LP(300, 30, 900, 720)); num({ dir: -1 }, t - 0.3, 0.14, 'none'); num({ tx: -2850 }, t - 0.24, 1.05, 'power2.inOut'); to('.sk2', { opacity: 0, duration: 0.1 }, t + 0.6); to('.d-st', { opacity: 0, duration: 0.15 }, t + 0.55);
+    t = AT[10]; shot(t - 0.25, 1.05, lapAll, LP(300, 30, 900, 720)); num({ dir: -1 }, t - 0.3, 0.14, 'none'); num({ tx: -2850 }, t - 0.24, 1.05, 'power2.inOut'); to('.sk2', { opacity: 0, duration: 0.1 }, t + 0.6); to('.d-st', { opacity: 0, duration: 0.15 }, t + 0.55); to('.d-lap', { opacity: 1, duration: 0.2 }, t - 0.1);
     tl.from($$('.g4>div', world), { opacity: 0, y: 40, duration: 0.3, stagger: 0.04, ease: 'power3.out' }, t + 0.45);
     const page = (a, b, x) => { flip(b, x); tl.fromTo($(b, world), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out', immediateRender: false }, x); };
     e = press('.f0', t + 1.15, 0.28); lift(e + 0.05); page('.wf', '.wpn', e + 0.08);
@@ -167,7 +183,7 @@
     /* أثناء حركة الكاميرا تُرسم الشاشات بحجم واحد ثابت (r)، وكرت الشاشة يكبّرها ويصغّرها. فلا يُعاد رسمها في كل لحظة */
     shots.forEach((q, i) => { const a = 1 / shots[Math.max(0, i - 1)].c.s, b = 1 / q.c.s; q.r = Math.min(Math.min(a, b) * 1.3, Math.max(a, b)); });
     devs = [['.d-pc', 0, 1000, 0], ['.d-a', -540, 241], ['.d-b', -880, 241], ['.d-c', -1220, 241], ['.d-st', -2400, 351], ['.d-lap', -3962, 1124]].map(([s, x, w]) => ({ e: $(s, world), x, w, on: true, end: { '.d-lap': 2830, '.d-a': 380, '.d-b': -230, '.d-c': -70, '.d-st': 3300 }[s] || 0 }));
-    render(cur = target(), true);
+    draw(true);
   };
 
   const city = () => { let s = '', x = 0, k = 7; const r = () => (k = (k * 16807) % 2147483647) / 2147483647; while (x < 10400) { const w = 70 + r() * 130, h = 60 + r() * 230; s += `M${x | 0} 362V${(362 - h) | 0}h${w | 0}V362z`; if (r() > 0.72) s += `M${(x + w / 2 - 14) | 0} ${(362 - h) | 0}v-34h28v34z`; x += w + r() * 60; } return `<svg width="10400" height="362" fill="currentColor"><path d="${s}"/></svg>`; };
@@ -187,35 +203,77 @@
   const camAt = (t) => { let c = shots[0].c; for (const s of shots) { if (t < s.t) break; const k = s.d ? Math.min(1, (t - s.t) / s.d) : 1; c = k >= 1 ? s.c : { ...mix(c, s.c, ease(k)), r: s.r }; } return c; };
   const mix = (a, b, k) => ({ s: a.s + (b.s - a.s) * k, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
 
-  let cur = 0, stepNow = -1;
-  const render = (t, force) => {
+  let stepNow = -1;
+  const render = (p, force, poster, t = poster ? END - 0.01 : toT(p)) => {
     tl.time(t); write(N);
     const c = camAt(t), s = 1 / c.s, r = c.r || s, tr = `scale(${r.toFixed(5)})`; if (last.tr !== tr) world.style.transform = last.tr = tr;
     eye.style.transform = `translate(${(-c.x * s).toFixed(2)}px,${(-c.y * s).toFixed(2)}px) scale(${(s / r).toFixed(5)})`;
     /* الأجهزة خارج النظر لا تُرسم */
     devs.forEach((d) => { const x = t >= N.swap ? d.x + d.end : d.x, on = x + d.w > c.x - 60 && x < c.x + W * c.s + 60; if (on !== d.on || force) { d.on = on; d.e.style.contentVisibility = on ? '' : 'hidden'; } });
-    let i = 0; while (i < 11 && t >= AT[i + 1] - 0.12) i++;
+    /* الكلام يتبع الصوت */
+    let i = 0; while (i < 11 && p >= T0[i + 1] - 0.15) i++;
     if (i !== stepNow) { stepNow = i; lis.forEach((l, k) => { l.classList.toggle('on', k === i); l.classList.toggle('past', k < i); }); }
-    [[1, 6], [6, 10], [10, 11]].forEach(([a, b], k) => { const p = Math.max(0, Math.min(1, (t - AT[a]) / (AT[b] - AT[a]))), on = i >= a && (i < b || (k === 2 && i >= 10)); if (acts[k]._p !== p) { acts[k]._p = p; $('i', acts[k]).style.setProperty('--p', p.toFixed(3)); } if (acts[k]._on !== on) { acts[k]._on = on; acts[k].toggleAttribute('data-on', on); on ? acts[k].setAttribute('aria-current', 'step') : acts[k].removeAttribute('aria-current'); } });
+    ACT.forEach(([a, b], k) => { const v = Math.max(0, Math.min(1, (p - T0[a]) / (T0[b] - T0[a]))), on = i >= a && (i < b || (k === 2 && i >= 10)) && !poster; if (acts[k]._p !== v) { acts[k]._p = v; $('i', acts[k]).style.setProperty('--p', v.toFixed(3)); } if (acts[k]._on !== on) { acts[k]._on = on; acts[k].toggleAttribute('data-on', on); on ? acts[k].setAttribute('aria-current', 'step') : acts[k].removeAttribute('aria-current'); } });
   };
 
-  const target = () => { const y = Math.max(0, Math.min(total, scrollY - story.offsetTop)) / (PX * H); if (!calm) return y; let i = 0; while (i < 11 && y >= AT[i + 1]) i++; return HOLD[i]; };
-  let raf = 0, lt = 0;
-  const loop = (now) => { const dt = Math.min(50, now - lt || 16); lt = now; const g = target(), d = g - cur; if (Math.abs(d) < 0.002 || calm) { cur = g; render(cur); raf = 0; return; } cur += d * (1 - Math.exp(-dt / 95)); render(cur); raf = requestAnimationFrame(loop); };
-  const kick = () => { if (!raf) { lt = performance.now(); raf = requestAnimationFrame(loop); } };
-
-  /* القفز إلى جزء من الأجزاء الثلاثة */
-  const jump = (i) => { const go = () => { scrollTo(0, story.offsetTop + (AT[i] + 0.75) * PX * H); cur = target(); render(cur); }; if (calm) return go(); gsap.to(world, { opacity: 0, duration: 0.18, onComplete: () => { go(); gsap.to(world, { opacity: 1, duration: 0.3 }); } }); };
-  acts.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); jump(+a.hash.slice(1)); }));
+  /* ───────── المشغّل ───────── */
+  const T0 = VOICE.at, T1 = VOICE.end, ACT = [[1, 6], [6, 10], [10, 12]];
+  /* من ثانية الصوت إلى مكان الحركة: منحنى ناعم يمرّ بكل نقاط KEY ولا يرجع أبداً إلى الوراء */
+  const K = KEY.flatMap((l, i) => l.map(([s, o]) => [s, AT[i] + o])), D = K.slice(1).map((k, i) => (k[1] - K[i][1]) / (k[0] - K[i][0]));
+  const V = K.map((_, i) => (i && i < D.length ? (2 * D[i - 1] * D[i]) / (D[i - 1] + D[i]) : D[i ? i - 1 : 0]));
+  const toT = (p) => { if (calm) { let i = 0; while (i < 11 && p >= T0[i + 1]) i++; return HOLD[i]; }
+    let i = 0; while (i < D.length - 1 && p >= K[i + 1][0]) i++; const h = K[i + 1][0] - K[i][0], x = Math.max(0, Math.min(1, (p - K[i][0]) / h)), y = 1 - x;
+    return K[i][1] * (1 + 2 * x) * y * y + h * V[i] * x * y * y + K[i + 1][1] * x * x * (3 - 2 * x) - h * V[i + 1] * x * x * y; };
+  const toP = (t) => { let a = 0, b = T0[12]; for (let n = 0; n < 50; n++) { const m = (a + b) / 2; toT(m) < t ? (a = m) : (b = m); } return b; };
+  const html = document.documentElement, play = $('#play'), big = $('#bigp'), snd = $('#snd'), end = $('#end'), cta = $$('#end .btn');
+  let p = 0, on = false, begun = false, down = false, raf = 0, lt = 0, fall = null, au = null, said = null;
+  /* قبل التشغيل: صورة النظام كله */
+  const draw = (force) => render(begun ? p : 0, force, !begun);
+  const mode = () => { html.classList.toggle('playing', on); html.classList.toggle('begun', begun); html.classList.toggle('tail', down); const l = on ? 'إيقاف مؤقت' : begun ? 'إكمال الشرح' : 'تشغيل الشرح'; [play, big].forEach((b) => b.setAttribute('aria-label', l)); };
+  const glide = (y, d) => { fall && fall.kill(); const m = { y: scrollY }; if (calm) return scrollTo(0, y); fall = gsap.to(m, { y, duration: d, ease: 'power2.inOut', onUpdate: () => scrollTo(0, m.y), onComplete: () => (fall = null) }); };
+  const loop = (now) => {
+    raf = 0; if (!on) return; const dt = Math.min(0.1, (now - lt) / 1000 || 0); lt = now;
+    /* الصوت هو الساعة: نمشي معه، ونصحّح الفرق الصغير بنعومة. وإن تأخّر تحميله ننتظره */
+    const wait = au && !au.ended && (au.seeking || au.readyState < 3); html.classList.toggle('wait', !!wait);
+    if (au && !au.ended) { if (!wait && !au.paused) { const d = au.currentTime - p - dt; p += dt + (Math.abs(d) > 0.3 ? d : d * 0.08); } } else p += dt;
+    /* الزر الذي يذكره الصوت الآن يُحاط بإطار */
+    const say = p < T0[12] ? null : p > 124.6 && p < 127.3 ? 0 : p >= 127.3 && p < 131.4 ? 1 : p >= 131.6 && p < 134.1 ? 2 : null; if (say !== said) { said = say; cta.forEach((b, i) => b.classList.toggle('now', i === say)); }
+    if (!down && p >= T0[12]) { down = true; mode(); glide(end.offsetTop - $('#nav').offsetHeight, 1.8); }
+    if (!down) render(p);
+    if (p >= T1 || (au && au.ended)) { begun = down = false; p = 0; said = null; cta.forEach((b) => b.classList.remove('now')); pause(); if (au) au.currentTime = 0; draw(true); return; }
+    raf = requestAnimationFrame(loop);
+  };
+  /* الصوت يُحمَّل عند أول ضغطة فقط. وإن تعذّر، يكمل العرض صامتاً بالتوقيت نفسه */
+  let ours = false; const hush = () => { if (au && !au.paused) { ours = true; au.pause(); } };
+  const load = () => { if (au || au === false) return; au = new Audio(VOICE.src); au.muted = mute; au.onerror = () => { au = false; snd.disabled = true; snd.setAttribute('aria-label', 'تعذّر تحميل الصوت'); }; /* أوقفه الجهاز نفسه، كمكالمة هاتف */ au.onpause = () => { if (ours) ours = false; else if (on && !au.ended) pause(); }; };
+  const go = () => { on = true; lt = performance.now(); if (au) { if (Math.abs(au.currentTime - p) > 0.3) au.currentTime = p; au.play().catch((e) => { if (e.name === 'NotAllowedError' && on) pause(); }); } mode(); if (!raf) raf = requestAnimationFrame(loop); };
+  const pause = () => { on = false; html.classList.remove('wait'); hush(); mode(); };
+  /* انتقال ناعم بين مشهدين بعيدين */
+  const swap = (fn) => { if (calm) return fn(); gsap.killTweensOf(eye, 'opacity'); gsap.to(eye, { opacity: 0, duration: 0.2, onComplete: () => { fn(); gsap.to(eye, { opacity: 1, duration: 0.35 }); } }); };
+  const start = () => { load(); if (begun) return go(); begun = true; down = false; p = 0; if (scrollY > 4) glide(0, 0.7); on = true; mode(); swap(() => { draw(true); if (on) go(); }); };
+  const toggle = () => (on ? pause() : start());
+  const seek = (to) => { load(); on = false; hush(); begun = true; down = false; if (scrollY > 4) glide(0, 0.7); swap(() => { p = to; draw(true); go(); }); };
+  play.onclick = big.onclick = toggle; view.addEventListener('click', (e) => { if (begun && !e.target.closest('button,a')) toggle(); });
+  $('#again').onclick = () => { pause(); begun = false; start(); };
+  /* زر الصوت، ويتذكّر اختيار الزائر */
+  let mute = false; try { mute = localStorage.getItem('sys-mute') === '1'; } catch {}
+  const voice = () => { snd.setAttribute('aria-pressed', !mute); snd.setAttribute('aria-label', mute ? 'تشغيل الصوت' : 'كتم الصوت'); if (au) au.muted = mute; };
+  voice(); snd.onclick = () => { mute = !mute; try { localStorage.setItem('sys-mute', mute ? 1 : 0); } catch {} voice(); };
+  /* شريط التقدّم: الضغط في أي مكان ينقل إليه */
+  acts.forEach((b, k) => b.addEventListener('click', (e) => { const r = b.getBoundingClientRect(), q = e.detail ? Math.max(0, Math.min(0.96, (r.right - e.clientX) / r.width)) : 0, [a, z] = ACT[k]; seek(T0[a] - 0.1 + q * (T0[z] - T0[a])); }));
+  addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.target.closest('button,a,input')) { e.preventDefault(); toggle(); } });
+  ['wheel', 'touchstart'].forEach((n) => addEventListener(n, () => { if (fall) { fall.kill(); fall = null; } }, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && on) pause(); });
+  let seen = true; const bar = () => html.classList.toggle('away', !seen);
+  new IntersectionObserver((e) => { seen = e[0].intersectionRatio > 0.35; bar(); if (!seen && on && !down) pause(); }, { threshold: [0, 0.35, 0.7] }).observe(view);
 
   document.body.insertAdjacentHTML('afterbegin', SYS.ART);
-  const start = () => { build(); addEventListener('scroll', kick, { passive: true }); let w = innerWidth, h = view.clientHeight, z; addEventListener('resize', () => { clearTimeout(z); z = setTimeout(() => { if (innerWidth === w && Math.abs(view.clientHeight - h) < 2) return; const at = cur; w = innerWidth; h = view.clientHeight; build(); scrollTo(0, story.offsetTop + at * PX * H); }, 160); }); };
-  (document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve()).then(start);
+  const init = () => { build(); mode(); html.classList.add('ready'); let w = innerWidth, h = view.clientHeight, z; addEventListener('resize', () => { clearTimeout(z); z = setTimeout(() => { if (innerWidth === w && Math.abs(view.clientHeight - h) < 2) return; w = innerWidth; h = view.clientHeight; build(); }, 160); }); };
+  (document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve()).then(init);
   /* للفحص فقط: system.html?check */
-  if (/[?&]check/.test(location.search)) window.SYSDBG = { AT, HOLD, LEN, PX, to: (t) => { scrollTo(0, story.offsetTop + t * PX * H); cur = calm ? HOLD[0] : t; render(cur); }, taps: () => build.taps, build };
+  if (/[?&]check/.test(location.search)) window.SYSDBG = { AT, HOLD, LEN, T0, T1, K, toP, toT, at: () => p, au: () => au, seek: (t) => { pause(); begun = true; p = toP(t); draw(true); mode(); }, to: (t) => { on = false; begun = true; mode(); render(toP(t), true, false, t); }, taps: () => build.taps, build };
 
-  /* الشريط العلوي فوق الأخضر: خلفية كاملة بلا تدرّج */
-  new IntersectionObserver((e) => $('#nav').classList.toggle('solid', e[0].isIntersecting), { rootMargin: '0px 0px -88% 0px' }).observe($('#end'));
+
   /* شاحنة النهاية */
   const rt = $('#rtruck'); rt.innerHTML = SYS.TRUCK; const rw = $$('.wh', rt);
   if (!calm) new IntersectionObserver((e, ob) => { if (!e[0].isIntersecting) return; ob.disconnect(); const m = { x: -rt.offsetWidth * 1.2 }; gsap.to(m, { x: innerWidth * 0.5 - rt.offsetWidth / 2, duration: 2.4, ease: 'power3.out', onUpdate: () => { rt.style.transform = `translate3d(${m.x}px,0,0)`; rw.forEach((w) => w.setAttribute('transform', `rotate(${((m.x / (rt.offsetWidth * 0.082)) * 57.3) % 360})`)); } }); }, { threshold: 0.4 }).observe($('.end .road'));

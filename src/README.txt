@@ -17,6 +17,7 @@
 
 صفحة «تفصيل أكثر عن نظام التوزيع»: system.html + assets/css/system.css + assets/js/system.js + assets/js/system-ui.js
 النصوص في system.html (قائمة steps2). الشاشات والمنتجات والأسعار في أعلى system-ui.js (المصفوفة P)، منقولة من شاشات bigsoftPC وbigsoftmobile وbigsoftstore وbigwebstore.
-مدّة كل خطوة ومكان الكاميرا في system.js (LEN وshot).
+العرض يعمل بزر تشغيل، والصوت assets/audio/system.mp3 هو الساعة التي تقوده. النص المقروء في src/voice-script.txt.
+إذا تغيّر الصوت: حدّث في system.js بداية كل فقرة (VOICE) ولحظة كل ضغطة (KEY). مكان الكاميرا في shot.
 زر برنامج الحاسوب مطفأ: عند نشره في Microsoft Store حوّله إلى رابط كما هو مكتوب بجانبه في system.html.
 للفحص: system.html?check ثم SYSDBG.to(الوقت) في الطرفية.
