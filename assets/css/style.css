@@ -367,6 +367,15 @@ footer div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 30p
   .rvcity{height:230px}.rvcity svg{align-self:flex-end}.pk{width:112px;bottom:calc(var(--g) - 12px)}
   .talk{display:block;padding-top:44px}.tkside{position:static;margin-bottom:34px}.tkside p{font-size:17px;margin:8px 0 18px}.tklist p{font-size:17px}.av2{width:44px;height:44px}.tklist li{gap:14px}
 }
+/* زر «تفصيل أكثر عن نظام التوزيع»: آخر الشريط العلوي، ويقصر نصّه حين يضيق المكان */
+.how{margin-inline-start:-20px;gap:10px}.how i{font-style:normal}.nav nav a{white-space:nowrap}
+@media(max-width:1500px) and (min-width:1241px){.nav{gap:20px}.nav nav{gap:20px}.nav .btn.sm{padding:0 15px;font-size:15px}.nav .rvb,.nav .mng{margin-inline-end:-10px}.how{margin-inline-start:-10px}.nav .rvb svg,.how svg{display:none}.nav .bname{font-size:18px}}
+@media(max-width:1330px){.how i{display:none}}
+@media(max-width:1240px) and (min-width:821px){.how{margin-inline-start:-14px}.nav .rvb,.nav .mng{margin-inline-end:-14px}.nav{gap:22px}.nav .rvb svg,.how svg{display:none}.nav .btn.sm{padding:0 14px;font-size:15px}.nav .bname{font-size:16px}}
+@media(max-width:820px){.how{margin:0}}
+@media(max-width:600px){.nav .how{flex:none;width:46px;padding:0}.nav .how svg{display:block}.nav .how span{display:none}.nav .btn.sm.how,.nav .btn.sm.mng{justify-content:center}}
+@media(max-width:430px){.nav .bname{font-size:12.500px}.nav .mark{width:36px}.nav .rvb{padding:0 10px;font-size:14px}.nav{gap:6px}.nav .how,.nav .mng{width:44px}}
+@media(max-width:380px){.nav .bname{font-size:11px}.nav .rvb{font-size:13px;padding:0 6px}.nav .how,.nav .mng{width:39px}.nav .btn.sm{min-height:42px;height:42px}}
 /* زر الإدارة: أيقونة وحدها على الهاتف */
 @media(max-width:600px){.btn.mng{flex:none;width:46px;padding:0}.mng svg{display:block}.mng span{display:none}.nav .rvb{padding:0 13px}.nav .rvb svg{display:none}}
 /* هواتف بعرض 360 وأقل */

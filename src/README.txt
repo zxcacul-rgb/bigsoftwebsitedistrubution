@@ -14,3 +14,9 @@
 محلياً: serve.js يمرّر store-api/ إلى الخادم نفسه (أو إلى STORE_API إن ضُبط).
 الشرح المتحرك «كيف أدخل؟»: assets/js/manage-help.js (نصوص الخطوات في أعلى الملف). يُحمَّل عند الضغط على الزر فقط.
 شاشات التطبيق داخل الشرح: assets/js/manage-app.js، نسخة مطابقة من شاشات bigsoftmobile. إذا تغيّرت شاشة «إضافة مستخدم» في التطبيق فحدّثها هناك.
+
+صفحة «تفصيل أكثر عن نظام التوزيع»: system.html + assets/css/system.css + assets/js/system.js + assets/js/system-ui.js
+النصوص في system.html (قائمة steps2). الشاشات والمنتجات والأسعار في أعلى system-ui.js (المصفوفة P)، منقولة من شاشات bigsoftPC وbigsoftmobile وbigsoftstore وbigwebstore.
+مدّة كل خطوة ومكان الكاميرا في system.js (LEN وshot).
+زر برنامج الحاسوب مطفأ: عند نشره في Microsoft Store حوّله إلى رابط كما هو مكتوب بجانبه في system.html.
+للفحص: system.html?check ثم SYSDBG.to(الوقت) في الطرفية.

@@ -68,17 +68,17 @@
     /* ١ */ mark();
     tl.from(q('.ph'), { y: 90, opacity: 0, duration: .9 }, 0).from(q('.tl'), { y: 18, opacity: 0, stagger: .05, duration: .5 }, .35).from(tip, { opacity: 0, duration: .3 }, .9);
     go(tip, P.hit, 1); tl.to(cam, look([200, P.hit[1] - 50], 1.22, .9), 1); tap(tip, '.hit');
-    push('.home', '.users', '-=.3'); tl.to(cam, look([235, P.fab[1] - 110], 1.4, .95), '<'); go(tip, P.fab, '<.25'); tl.to({}, { duration: .3 }); tap(tip, '.fab'); push('.users', '.form', '-=.3'); tl.to({}, { duration: .3 });
+    tl.to(tip, { opacity: 0, duration: .14 }, '-=.42'); push('.home', '.users', '>'); tl.to(cam, look([235, P.fab[1] - 110], 1.4, .95), '<').set(tip, { x: P.fab[0] - 45, y: P.fab[1] - 60 }, '<.45').to(tip, { opacity: 1, duration: .2 }, '<'); go(tip, P.fab, '<', .55); tl.to({}, { duration: .3 }); tap(tip, '.fab'); tl.to(tip, { opacity: 0, duration: .14 }, '-=.42'); push('.users', '.form', '>'); tl.set(tip, { x: P.f1[0] - 50, y: P.f1[1] + 70 }).to({}, { duration: .3 });
     /* ٢ */ mark();
-    tl.to(cam, look([200, (P.f1[1] + P.f2[1]) / 2], 1.55)); go(tip, P.f1, '<.15'); tap(tip); focus('.f1', 1, '<'); tl.to(tip, { opacity: 0, duration: .2 }, '<.2'); type('.f1', '<.1', .11);
+    tl.to(cam, look([200, (P.f1[1] + P.f2[1]) / 2], 1.55)); tl.to(tip, { opacity: 1, duration: .2 }, '<.3'); go(tip, P.f1, '<', .6); tap(tip); focus('.f1', 1, '<'); tl.to(tip, { opacity: 0, duration: .2 }, '<.2'); type('.f1', '<.1', .11);
     focus('.f1', 0, '+=.3'); tl.set(tip, { x: P.f2[0], y: P.f2[1] }, '<').to(tip, { opacity: 1, duration: .2 }, '<'); tap(tip); focus('.f2', 1, '<'); tl.to(tip, { opacity: 0, duration: .2 }, '<.2'); type('.f2', '<.1', .11); focus('.f2', 0, '+=.35'); tl.to({}, { duration: .25 });
     /* ٣ */ mark();
     tl.to(cam, look([200, 260], 1, .8)).set(tip, { x: 150, y: 400 }, '<').to(tip, { opacity: 1, duration: .25 }, '<.45');
     tl.to(q('.sl'), { y: -down * .4, duration: 1.05, ease: 'power2.inOut' }, '>-.05').to(tip, { y: 150, duration: .7, ease: 'power2.inOut' }, '<').to(tip, { opacity: 0, duration: .15 }, '>-.1').set(tip, { y: 400 }).to(tip, { opacity: 1, duration: .15 }).to(q('.sl'), { y: -down, duration: 1.35, ease: 'power2.inOut' }, '<').to(tip, { y: 150, duration: .7, ease: 'power2.inOut' }, '<').to(tip, { opacity: 0, duration: .2 }, '>-.1').set(tip, { x: 200, y: P.web[1] - 30 }, '>');
     tl.to(cam, look([200, P.web[1] - 10], 1.6), '-=.5').to(tip, { opacity: 1, duration: .25 }, '-=.4'); go(tip, P.key, '<', .6); tap(tip); tl.to(q('.key'), { '--k': 1, duration: .3, ease: 'power2.inOut' }, '<-.05').fromTo(q('.web'), { boxShadow: '0 0 0 0px rgba(21,188,41,0)' }, { boxShadow: '0 0 0 2.5px rgba(21,188,41,1)', duration: .45 }, '<').to(tip, { opacity: 0, duration: .25 }, '<.3'); tl.to({}, { duration: .9 });
     /* ٤ */ mark();
-    tl.to(cam, look([200, P.sv[1] + 95], 1.5)); tl.set(tip, { x: P.sv[0] - 50, y: P.sv[1] + 120 }, '<').to(tip, { opacity: 1, duration: .25 }, '<.15'); go(tip, P.sv, '<', .75); tap(tip, '.sv');
-    tl.set(q('.ur.new'), { opacity: 1 }).set(q('.fab'), { opacity: 0 }).to(q('.form'), { xPercent: -100, duration: .6, ease: E }, '-=.3').to(q('.users'), { xPercent: 0, duration: .6, ease: E }, '<').to(tip, { opacity: 0, duration: .2 }, '<').to(cam, look([200, 260], 1.08, .8), '<')
+    tl.to(cam, look([200, P.sv[1] + 95], 1.5)); tl.set(tip, { x: P.sv[0] - 50, y: P.sv[1] + 120 }, '<').to(tip, { opacity: 1, duration: .25 }, '<.15'); go(tip, P.sv, '<', .75); tap(tip, '.sv'); tl.to(tip, { opacity: 0, duration: .14 }, '-=.42');
+    tl.set(q('.ur.new'), { opacity: 1 }).set(q('.fab'), { opacity: 0 }).to(q('.form'), { xPercent: -100, duration: .6, ease: E }, '>').to(q('.users'), { xPercent: 0, duration: .6, ease: E }, '<').to(cam, look([200, 260], 1.08, .8), '<')
       .from(q('.ur.new'), { y: -24, opacity: 0, duration: .5, immediateRender: false }, '<.35').fromTo(q('.snack'), { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: .5 }, '<.1').to({}, { duration: 1 });
     /* ٥: الاسم وكلمة المرور يخرجان من البرنامج ويدخلان في الصفحة */ mark();
     const row = [200 + 1.08 * (P.row[0] - 200), 260 + 1.08 * (P.row[1] - 260)];
