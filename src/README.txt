@@ -7,3 +7,8 @@
 بعد أي تعديل في الخريطة أو الشاحنة أو شاشات ui.js أعد توليدها:
   node serve.js            في نافذة
   node src/phone-art.mjs   في نافذة أخرى
+
+صفحة «إدارة متجري»: manage.html + assets/js/manage.js + assets/css/manage.css
+تتصل بخادم المتاجر https://www.bigsoft.top/api/ (مشروع DigiSoftApp01/bigwebstore).
+إذا تغيّر نطاق هذا الموقع: أضفه إلى BWS_PANEL_ORIGINS في bigwebstore/wrangler.jsonc وأعد نشر الخادم، وإلا رُفض الاتصال.
+محلياً: serve.js يمرّر store-api/ إلى الخادم نفسه (أو إلى STORE_API إن ضُبط).

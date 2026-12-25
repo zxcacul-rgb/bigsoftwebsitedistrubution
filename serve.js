@@ -1,6 +1,7 @@
 // خادم محلي بسيط للمعاينة: node serve.js
 // يعرض الموقع، ويشغّل خادم التعليقات نفسه (server/worker.mjs) بقاعدة محلية في .local/comments.db
 const http = require('http'), fs = require('fs'), path = require('path');
+const STORE = process.env.STORE_API || 'https://www.bigsoft.top/api/'; // خادم المتاجر لصفحة «إدارة متجري»
 const PORT = +process.env.PORT || 5178, DATA = process.env.COMMENTS_DB || path.join(__dirname, '.local', 'comments.db');
 const T = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4' };
 
@@ -22,6 +23,12 @@ const loadApi = () => (api ??= (async () => {
 http.createServer(async (q, r) => {
   try {
     const p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.startsWith('/store-api/')) {
+      const chunks = []; for await (const c of q) chunks.push(c);
+      const h = {}; for (const k of ['authorization', 'content-type', 'x-store-slug']) if (q.headers[k]) h[k] = q.headers[k];
+      const res = await fetch(STORE + q.url.slice(11), { method: q.method, headers: h, body: chunks.length ? Buffer.concat(chunks) : undefined });
+      r.writeHead(res.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); return r.end(await res.text());
+    }
     if (p.startsWith('/api/')) {
       const chunks = []; for await (const c of q) chunks.push(c);
       const res = await (await loadApi())(new Request(`http://localhost:${PORT}${q.url}`, { method: q.method, headers: q.headers, body: chunks.length ? Buffer.concat(chunks) : undefined }));

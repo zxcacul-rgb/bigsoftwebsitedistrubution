@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إدارة متجري | BIGSOFT DISTRIBUTION</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#f3f5f0">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/readex-pro.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/manage.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="index.html" aria-label="BIGSOFT DISTRIBUTION، الصفحة الرئيسية">
+    <svg class="mark" viewBox="70 120 384 280" fill="currentColor" aria-hidden="true"><path d="M134 129H313Q330 129 328 146L308 311H191Q178 304 164 304T137 311H78A11.5 11.5 0 0 1 78 288H110A12 12 0 0 0 110 264H102A12 12 0 0 1 102 240H116A12 12 0 0 0 116 216H94A12 12 0 0 1 94 192H103Q108 192 109 186L114.5 146Q116 129 134 129Z"/><path fill-rule="evenodd" d="M341 169H385Q408 169 421 193H388Q374 193 372.5 207L368.5 239Q367 256 383 256H445L446 272H430A8 8 0 0 0 430 288H445L443 311H396Q383 304 370 304T342 311H323Z"/><path d="M387.5 209H427L439 241H383.5ZM91 327H119.5Q113 338 113 351H103Q90 351 91 338ZM203 327H327Q320 338 319 351H207.5Q208 338 203 327ZM409 327H440.5L439 338Q437 351 424 351H414Q414 338 409 327Z"/><path fill-rule="evenodd" d="M164 319a32 32 0 1 1-8 64 32 32 0 0 1 8-64zm-3 20a12 12 0 1 0-2 24 12 12 0 0 0 2-24zM370 319a32 32 0 1 1-8 64 32 32 0 0 1 8-64zm-3 20a12 12 0 1 0-2 24 12 12 0 0 0 2-24z"/></svg>
+    <span class="bname" dir="ltr"><b>BIGSOFT</b> <b>DISTRIBUTION</b></span>
+  </a>
+  <a class="btn line" id="back" href="index.html">العودة إلى الموقع</a>
+  <button class="btn line" id="out" type="button" hidden>خروج</button>
+</header>
+
+<!-- الدخول -->
+<main class="login" id="login" hidden>
+  <form id="lf" novalidate>
+    <h1>إدارة متجري</h1>
+    <p class="sub">ادخل بالمستخدم الذي أنشأته في برنامج BIGSOFT وأعطيته صلاحية إدارة الموقع.</p>
+    <label for="code">كود المتجر</label>
+    <input id="code" name="organization" autocomplete="organization" autocapitalize="off" spellcheck="false" required>
+    <label for="user">اسم المستخدم</label>
+    <input id="user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+    <label for="pass">كلمة المرور</label>
+    <div class="pw">
+      <input id="pass" name="password" type="password" autocomplete="current-password" required>
+      <button type="button" id="eye" aria-pressed="false">إظهار</button>
+    </div>
+    <p class="err" id="lerr" role="alert"></p>
+    <button class="btn go" id="lgo" type="submit">دخول</button>
+  </form>
+</main>
+
+<!-- الإدارة -->
+<main class="app" id="app" hidden>
+  <h1 id="sname">متجري</h1>
+  <nav class="tabs" aria-label="أقسام الإدارة">
+    <a href="#items">السلعة</a><a href="#colors">الألوان</a><a href="#social">التواصل</a><a href="#price">السعر</a>
+  </nav>
+  <div id="view"></div>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <span>لديك تغييرات لم تُحفظ</span>
+  <button class="btn line" id="undo" type="button">تراجع</button>
+  <button class="btn go" id="save" type="button">حفظ</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:40px;text-align:center">هذه الصفحة تحتاج JavaScript.</p></noscript>
+
+<script src="assets/js/manage.js"></script>
+</body>
+</html>
