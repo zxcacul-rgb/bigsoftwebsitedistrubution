@@ -17,7 +17,7 @@
   cd DigiSoftApp01/bigsoftdemo
   flutter build apk --release --target-platform android-arm,android-arm64
   node server/store-demo/build-base.mjs <مسار app-release.apk>
-  ثم أعد نشر الخادم. الروابط القديمة تطلب من الزبون إنشاء تطبيقه من جديد (المدة لا تتغيّر).
+  ثم أعد نشر الخادم. الروابط القديمة تبقى تعمل: يجدّد الخادم التطبيق على النسخة الحديثة عند أول فتح (المدة لا تتغيّر).
 
 النشر أول مرة (الحساب الذي فيه bigsoft.top — تأكد بـ wrangler whoami)
   cd server/store-demo
