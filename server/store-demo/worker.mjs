@@ -49,6 +49,33 @@ const isPng = (b, side) => {
   return false;
 };
 
+/* يلفّ الشعار والاسم حول الأساس الحالي ويحفظ الذيل */
+const pack = async (env, id, name, color, img) => {
+  const { base, sign } = await loadKit(env), N = base.names;
+  /* الاسم تحت الأيقونة: فوق النص المحجوز مباشرة. [طول بالحروف][طول بالبايت][النص][0] */
+  const label = enc.encode(name), arsc = base.arsc.slice(); arsc[base.label - 2] = name.length; arsc[base.label - 1] = label.length; arsc.set(label, base.label); arsc[base.label + label.length] = 0;
+  const { tail, at } = await buildTail(base, [
+    { name: N.logo, data: img.logo }, { name: N.foreground, data: img.foreground }, { name: N.launcher, data: img.launcher },
+    { name: N.config, data: enc.encode(JSON.stringify({ id, name, color })) }, { name: N.arsc, data: arsc },
+  ], sign);
+  const metadata = { name, color, size: base.size + tail.length, v: base.v, logo: at[N.logo] };
+  await env.KV.put('t:' + id, tail, { expirationTtl: KEEP, metadata });
+  return { value: tail, m: metadata, base };
+};
+
+/* التطبيق المحفوظ. إن نُشر بعده أساس أحدث يُجدَّد عليه بنفس شعاره واسمه، فلا يتوقف رابط أُرسل لزبون.
+   الصور الثلاث هي أول مدخلات الذيل بهذا الترتيب: الشعار، الأيقونة، أيقونة الهواتف القديمة. */
+const load = async (env, id) => {
+  const got = await env.KV.getWithMetadata('t:' + id, 'arrayBuffer'), m = got?.metadata; if (!got?.value) return null;
+  const { base } = await loadKit(env), old = new Uint8Array(got.value); if (m.v === base.v) return { value: old, m, base };
+  const d = new DataView(got.value), img = {}; let p = 0;
+  for (const k of ['logo', 'foreground', 'launcher']) {
+    if (d.getUint32(p, true) !== 0x04034b50) throw new Error('old tail ' + id);
+    const from = p + 30 + d.getUint16(p + 26, true) + d.getUint16(p + 28, true); p = from + d.getUint32(p + 18, true); img[k] = old.slice(from, p);
+  }
+  return pack(env, id, m.name, m.color, img);
+};
+
 const create = async (req, env, ip) => {
   if (Number(req.headers.get('Content-Length') || 0) > 3 * PNG_MAX) return json({ error: 'الشعار كبير جداً. جرّب صورة أخرى.' }, 413);
   let f; try { f = await req.formData(); } catch { return json({ error: 'الطلب غير مكتمل. أعد المحاولة.' }, 400); }
@@ -61,17 +88,8 @@ const create = async (req, env, ip) => {
   const now = Date.now(), made = await env.DB.prepare('SELECT COUNT(*) AS n FROM demos WHERE ip = ? AND at > ?').bind(ip, now - DAY).first();
   if (made.n >= PER_IP) return json({ error: 'أُنشئت تطبيقات كثيرة من هذه الشبكة اليوم. أعد المحاولة غداً أو راسلنا على واتساب.' }, 429);
 
-  const { base, sign } = await loadKit(env), id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
-  /* الاسم تحت الأيقونة: فوق النص المحجوز مباشرة. [طول بالحروف][طول بالبايت][النص][0] */
-  const label = enc.encode(name), arsc = base.arsc.slice(); if (label.length > 120) return json({ error: 'اسم المتجر طويل. اختصره قليلاً.' }, 400);
-  arsc[base.label - 2] = name.length; arsc[base.label - 1] = label.length; arsc.set(label, base.label); arsc[base.label + label.length] = 0;
-
-  const N = base.names, { tail, at } = await buildTail(base, [
-    { name: N.logo, data: img.logo }, { name: N.foreground, data: img.foreground }, { name: N.launcher, data: img.launcher },
-    { name: N.config, data: enc.encode(JSON.stringify({ id, name, color })) }, { name: N.arsc, data: arsc },
-  ], sign);
-  const size = base.size + tail.length;
-  await env.KV.put('t:' + id, tail, { expirationTtl: KEEP, metadata: { name, color, size, v: base.v, logo: at[N.logo] } });
+  if (enc.encode(name).length > 120) return json({ error: 'اسم المتجر طويل. اختصره قليلاً.' }, 400);
+  const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''), { size } = (await pack(env, id, name, color, img)).m;
   await env.DB.prepare('INSERT INTO demos (id, name, ip, at) VALUES (?, ?, ?, ?)').bind(id, name, ip, now).run();
   return json({ id, name, color, size });
 };
@@ -79,9 +97,8 @@ const create = async (req, env, ip) => {
 /* ───── التنزيل: قطع الأساس كما هي ثم الذيل، بلا تجميع في الذاكرة ───── */
 const pipe = (n) => (globalThis.FixedLengthStream ? new FixedLengthStream(n) : new TransformStream()); // الأول خاص بـ Cloudflare ويرسل الحجم للمتصفح
 const download = async (req, env, id, ctx) => {
-  const got = await env.KV.getWithMetadata('t:' + id, 'arrayBuffer'), m = got?.metadata; if (!got?.value) return json({ error: 'انتهت صلاحية هذا الرابط. أنشئ التطبيق من جديد.' }, 404);
-  const { base } = await loadKit(env); if (m.v !== base.v) return json({ error: 'صدرت نسخة أحدث من التطبيق. أنشئه من جديد.' }, 410);
-  const size = m.size, tag = `"${id}"`, file = m.name.replace(/[\\/:*?"<>|]/g, ' ') + '.apk';
+  const got = await load(env, id); if (!got) return json({ error: 'انتهت صلاحية هذا الرابط. أنشئ التطبيق من جديد.' }, 404);
+  const { m, base } = got, size = m.size, tag = `"${id}-${base.v}"`, file = m.name.replace(/[\\/:*?"<>|]/g, ' ') + '.apk';
   const h = { 'Content-Type': 'application/vnd.android.package-archive', 'Accept-Ranges': 'bytes', ETag: tag, 'Cache-Control': 'private, max-age=0, no-transform', 'X-Content-Type-Options': 'nosniff',
     'Content-Disposition': `attachment; filename="my-store.apk"; filename*=UTF-8''${encodeURIComponent(file).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16))}` };
   let from = 0, to = size - 1, status = 200;
@@ -104,7 +121,7 @@ const download = async (req, env, id, ctx) => {
         const w = writable.getWriter(); await w.write(new Uint8Array(await res.arrayBuffer()).subarray(Math.max(0, from - a), Math.min(z, to + 1) - a)); w.releaseLock();
       }
       const w = writable.getWriter();
-      if (to >= base.size) await w.write(new Uint8Array(got.value).subarray(Math.max(0, from - base.size), to + 1 - base.size));
+      if (to >= base.size) await w.write(got.value.subarray(Math.max(0, from - base.size), to + 1 - base.size));
       await w.close();
     } catch (e) { writable.abort(e).catch(() => {}); }
   };
@@ -141,8 +158,8 @@ const route = async (req, env, ctx) => {
   if (what === 'trial' && req.method === 'POST') return trial(req, env, ip);
   if (id && get) {
     if (what === 'get') return download(req, env, id, ctx);
-    const { value, metadata: m } = await env.KV.getWithMetadata('t:' + id, 'arrayBuffer') || {}; if (!value) return json({ error: 'gone' }, 404);
-    if (what === 'info') { const { base } = await loadKit(env); return m.v === base.v ? json({ id, name: m.name, color: m.color, size: m.size }) : json({ error: 'gone' }, 410); }
+    const got = await load(env, id); if (!got) return json({ error: 'gone' }, 404); const { value, m } = got;
+    if (what === 'info') return json({ id, name: m.name, color: m.color, size: m.size });
     if (what === 'icon') return new Response(value.slice(m.logo.offset, m.logo.offset + m.logo.length), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff' } });
   }
   return json({ error: 'not_found' }, 404);
