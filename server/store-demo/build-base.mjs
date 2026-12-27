@@ -18,6 +18,8 @@ const VAR = {
   launcher: /^res\/mipmap-xxxhdpi[^/]*\/ic_launcher\.png$/,
   logo: /^assets\/flutter_assets\/assets\/branding\/app_icon\.png$/,
   config: /^assets\/flutter_assets\/assets\/branding\/demo\.json$/,
+  banner: /^assets\/flutter_assets\/assets\/branding\/banner\.jpg$/,
+  login: /^assets\/flutter_assets\/assets\/branding\/login\.jpg$/,
   arsc: /^resources\.arsc$/,
 };
 

@@ -1,10 +1,13 @@
-/* إنشاء متجري (نسخة تجريبية): الشعار والاسم ← تطبيق أندرويد جاهز.
-   الصورة تُجهَّز هنا داخل المتصفح (أيقونة وشعار)، والخادم يضعها في ملف التطبيق ويوقّعه. */
+/* صمّم تطبيق متجرك: كل اختيار يظهر فوراً على الهاتف، ثم تطبيق أندرويد جاهز بالتصميم نفسه.
+   رسم الشاشات في store-view.js. الصور تُجهَّز هنا داخل المتصفح، والخادم يضعها في ملف التطبيق ويوقّعه. */
 (() => {
-  const $ = (id) => document.getElementById(id), API = /(github\.io|bigsoft\.top|bigsoftdistribution\.com)$/.test(location.hostname) ? 'https://www.bigsoft.top/demo-app/' : 'demo-app/';
+  const V = StoreView, $ = (id) => document.getElementById(id), API = /(github\.io|bigsoft\.top|bigsoftdistribution\.com)$/.test(location.hostname) ? 'https://www.bigsoft.top/demo-app/' : 'demo-app/';
   const UA = navigator.userAgent, ANDROID = /Android/i.test(UA), IOS = /iPhone|iPad|iPod/.test(UA) || (/Mac/.test(UA) && navigator.maxTouchPoints > 1), INAPP = ANDROID && /FBAN|FBAV|Instagram|; wv\)/.test(UA);
-  const ph = document.querySelector('.phn'), KEY = 'bs-demo';
-  let src = null, mode = 'contain', art = null, made = null, busy = false;
+  const KEY = 'bs-design', app = $('app'), studio = $('studio'), small = matchMedia('(max-width:900px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const STEPS = ['shop', 'look', 'colors', 'login', 'home', 'items', 'buttons', 'done'];
+
+  let d = structuredClone(V.DEFAULTS), src = null, mode = 'contain', own = false; // own: اختار لونه بنفسه، فلا يغيّره الشعار
+  let photos = {}, logo = '', step = 'shop', screen = 'home', made = null, busy = false, past = [], last = '';
 
   /* ───── الشعار ───── */
   const canvas = (w, h = w) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; return [c, x]; };
@@ -44,93 +47,256 @@
     return { c, crop, full: { x: 0, y: 0, w, h }, fill, bg: bg.slice(0, 3), color: brand(d, clear > .05 ? null : bg) };
   };
 
+  /* بلا شعار: أول حرف من الاسم بلون التطبيق فوق الأبيض، فيظهر أيضاً فوق الترويسة الملوّنة */
+  const letter = (x, size, seen) => {
+    const ch = (name().match(/[\p{L}\p{N}]/u) || [''])[0]; x.fillStyle = '#fff'; x.fillRect(0, 0, size, size); x.fillStyle = V.vars(d)['--a'];
+    if (ch) { x.font = `700 ${seen * .56}px Readex, Plex, sans-serif`; x.textAlign = 'center'; const m = x.measureText(ch); x.fillText(ch, size / 2 + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, size / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); return; }
+    const k = seen / 24 * .56; x.translate(size / 2 - 12 * k, size / 2 - 12 * k); x.scale(k, k); x.fill(new Path2D('M4 4h16l1.500 6a3 3 0 0 1-1.500 2.600V20H4v-7.400A3 3 0 0 1 2.500 10zM9 20h6v-6H9z'), 'evenodd'); x.setTransform(1, 0, 0, 1, 0, 0);
+  };
   /* size: المقاس، seen: الجزء الذي يظهر منه بعد قصّ الهاتف للأيقونة */
   const draw = (size, seen = size, round = 0) => {
-    const [c, x] = canvas(size), { c: s, crop, full, bg } = src, mid = size / 2;
+    const [c, x] = canvas(size), mid = size / 2;
     if (round) { x.beginPath(); x.roundRect ? x.roundRect(0, 0, size, size, round) : x.rect(0, 0, size, size); x.clip(); }
-    x.fillStyle = hex(...bg); x.fillRect(0, 0, size, size);
+    if (!src) { letter(x, size, seen); return c; }
+    const { c: s, crop, full, bg } = src; x.fillStyle = hex(...bg); x.fillRect(0, 0, size, size);
     const put = (b, w, h) => x.drawImage(s, b.x, b.y, b.w, b.h, mid - w / 2, mid - h / 2, w, h);
     if (mode === 'fill') { const b = src.fill ? (crop.w < full.w ? crop : full) : crop, cover = (z) => { const k = z / Math.min(b.w, b.h); put(b, b.w * k, b.h * k); }; if (seen < size) cover(size); cover(seen < size ? seen * 1.05 : size); }
     else { const k = Math.min(seen * .95 / Math.hypot(crop.w, crop.h), seen * .8 / Math.max(crop.w, crop.h)); put(crop, crop.w * k, crop.h * k); }
     return c;
   };
-  const blob = (c) => new Promise((ok, no) => c.toBlob((b) => b ? ok(b) : no(new Error('png')), 'image/png'));
-
-  const paint = () => {
-    if (!src) return; const url = draw(512).toDataURL('image/png'); $('icon').src = url; $('icon').hidden = false; $('plus').hidden = true; $('pick').classList.add('has');
-    look(url, src.color); $('choose').textContent = 'تغيير الشعار'; $('fit').hidden = false; $('ltip').hidden = true;
-    for (const b of $('fit').children) b.setAttribute('aria-pressed', b.dataset.m === mode);
-  };
-  const look = (url, color) => { ph.querySelectorAll('.lg').forEach((i) => { i.src = url; }); ph.style.setProperty('--c', color); ph.style.setProperty('--cd', `color-mix(in srgb,${color} 78%,#000)`); };
+  const blob = (c, type = 'image/png') => new Promise((ok, no) => c.toBlob((b) => b ? ok(b) : no(new Error('img')), type, .84));
+  const open = async (file) => { const url = URL.createObjectURL(file); try { const im = new Image(); im.src = url; await im.decode(); return im; } finally { setTimeout(() => URL.revokeObjectURL(url), 1e3); } };
 
   const take = async (file) => {
-    if (!file) return; say(''); const url = URL.createObjectURL(file);
-    try {
-      const img = new Image(); img.src = url; await img.decode(); const s = study(img); if (!s) throw 0;
-      src = s; mode = s.fill ? 'fill' : 'contain'; stale(); paint();
-    } catch { say('تعذّر فتح هذه الصورة. جرّب صورة أخرى (PNG أو JPG).'); } finally { URL.revokeObjectURL(url); $('file').value = ''; }
+    if (!file) return;
+    try { const s = study(await open(file)); if (!s) throw 0; keep(); src = s; mode = s.fill ? 'fill' : 'contain'; if (!own) { d.c = s.color; d.b = ''; } paint(); }
+    catch { toast('تعذّر فتح هذه الصورة. جرّب صورة أخرى.', 1); } finally { $('file').value = ''; }
   };
 
-  /* ───── النموذج ───── */
-  const say = (m) => { $('merr').textContent = m; };
+  /* ───── التعديل والتراجع ───── */
+  const snap = () => ({ d: structuredClone(d), src, mode, own, photos: { ...photos } });
+  /* key: تعديل متواصل لنفس الشيء (اختيار لون، كتابة) = خطوة تراجع واحدة */
+  const keep = (key = '') => { if (key && key === last) return; last = key; past.push(snap()); if (past.length > 60) past.shift(); };
+  const set = (k, v, key) => { if (JSON.stringify(d[k]) === JSON.stringify(v)) return; keep(key); d[k] = v; paint(); };
+  $('undo').onclick = () => { const p = past.pop(); if (!p) return; last = ''; ({ d, src, mode, own, photos } = p); for (const k of ['hello', 'say']) $(k).value = d[k]; paint(); };
+
+  let timer; const save = () => { clearTimeout(timer); timer = setTimeout(() => {
+    const o = { name: $('name').value, d, mode, own, photos, made, logo: null };
+    if (src) { const k = Math.min(1, 512 / Math.max(src.c.width, src.c.height)), [c, x] = canvas(src.c.width * k, src.c.height * k); x.drawImage(src.c, 0, 0, c.width, c.height); o.logo = c.toDataURL('image/png'); }
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { try { localStorage.setItem(KEY, JSON.stringify({ ...o, photos: {} })); } catch {} }
+  }, 500); };
+  const restore = async () => {
+    let o; try { o = JSON.parse(localStorage.getItem(KEY)); } catch {} if (!o?.d) return;
+    d = { ...d, ...o.d }; own = !!o.own; photos = o.photos || {}; $('name').value = o.name || ''; $('hello').value = d.hello; $('say').value = d.say;
+    if (d.banner === 'photo' && !photos.banner) d.banner = 'color'; if (d.login === 'photo' && !photos.login) d.login = 'card';
+    if (o.logo) try { const im = new Image(); im.src = o.logo; await im.decode(); src = study(im); mode = o.mode; } catch {}
+    made = o.made || null;
+  };
+
+  /* ───── الرسم ───── */
   const name = () => $('name').value.replace(/[\u{10000}-\u{10ffff}\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim();
-  const ok = () => src && (name().match(/[\p{L}\p{N}]/gu) || []).length >= 2;
-  const stale = () => { made = null; sync(); };
-  const sync = () => {
-    ph.querySelector('.nm').textContent = name() || 'اسم متجرك'; $('go').hidden = !!made; $('dl').hidden = !made; $('go').disabled = busy || !ok(); $('go').classList.toggle('busy', busy); $('mf').setAttribute('aria-busy', busy);
-    $('got').textContent = busy ? 'نجهّز تطبيقك…' : ok() ? 'تجهيز التطبيق' : 'تحميل التطبيق'; $('hint').textContent = made || busy ? '' : ok() ? 'يأخذ ثواني فقط.' : !src ? 'اختر الشعار واكتب الاسم ليعمل الزر.' : 'اكتب اسم المتجر ليعمل الزر.';
-    $('inst').hidden = !made; if (made) $('last').hidden = true; $('qr').hidden = !made || ANDROID;
+  const okName = () => (name().match(/[\p{L}\p{N}]/gu) || []).length >= 2;
+  const view = () => ({ name: name() || 'اسم متجرك', logo, photos });
+  /* يبدّل الأجزاء التي تغيّرت وحدها: لا وميض، ومكان التمرير يبقى */
+  const patch = (a, b) => {
+    const x = [...a.children], y = [...b.children]; if (x.length !== y.length) return a.replaceChildren(...b.childNodes);
+    x.forEach((e, i) => { if (e.outerHTML === y[i].outerHTML) return; e.classList.contains('bd') && y[i].classList.contains('bd') ? patch(e, y[i]) : e.replaceWith(y[i]); });
+  };
+  const bar0 = () => { const dark = V.on(d.c) !== '#ffffff', k = screen === 'login' ? (d.login === 'clean' ? 't k' : dark && d.login !== 'photo' ? 't k' : 't') : d.header === 'white' ? 'w' : ''; return `<div class="bar0 ${k}"${k === 't' ? ' style="color:#fff"' : ''}><b>9:41</b><i></i></div>`; };
+  const show = () => {
+    for (const [k, v] of Object.entries(V.vars(d))) studio.style.setProperty(k, v);
+    const t = document.createElement('div'); t.innerHTML = (small.matches ? '' : bar0()) + V[screen](d, view()); app.dataset.w === screen ? patch(app, t) : app.replaceChildren(...t.childNodes); app.dataset.w = screen;
+    for (const b of $('scr').children) b.setAttribute('aria-pressed', b.dataset.w === screen);
+  };
+  const paint = () => {
+    logo = draw(256).toDataURL('image/png'); $('icon').src = $('mimg').src = logo; $('mname').textContent = name() || 'اسم متجرك';
+    $('fit').hidden = !src; $('ltip').hidden = !!src; $('choose').textContent = src ? 'تغيير الصورة' : 'اختر صورة'; for (const b of $('fit').children) b.setAttribute('aria-pressed', b.dataset.m === mode);
+    $('undo').disabled = !past.length; if (made && made.sig !== sig()) made = null;
+    show(); panel(); fin(); save();
+  };
+  const sig = () => { let h = 7; const s = JSON.stringify([name(), d, mode, logo, photos.banner?.length, photos.login?.length]); for (let i = 0; i < s.length; i++) h = h * 31 + s.charCodeAt(i) | 0; return h; };
+
+  /* مقاس الهاتف: يملأ المكان، ولا يصغر حتى تصعب رؤيته */
+  const fit = () => {
+    const { width: w, height: h } = $('hold').getBoundingClientRect(), ph = app.closest('.phn'); if (!h) return; const pad = small.matches ? 10 : 16;
+    let k = Math.min(1, (h - pad) / 820, (w - pad) / 411), dh = 820; if (small.matches) { dh = screen === 'login' ? 660 : 560; k = Math.min((h - pad) / dh, (w - pad) / 411); if (k > .66) { k = .66; dh = (h - pad) / k; } }
+    ph.style.setProperty('--k', k); ph.style.setProperty('--dh', dh); ph._k = k;
+  };
+  new ResizeObserver(fit).observe($('hold')); small.addEventListener('change', () => { show(); fit(); });
+
+  /* يظهر الجزء الذي تغيّر: الشاشة المناسبة، ثم التمرير إليه */
+  const WHERE = { login: ['login', 'login'], hello: ['login', 'login'], header: ['home', 'header'], order: ['home'], banner: ['home', 'banner'], fam: ['home', 'families'], prod: ['home', 'products'], corner: ['list', 'buy'], buy: ['list', 'buy'], nav: ['home', 'nav'], b: ['list', 'buy'] };
+  const look = (g, hit = true) => {
+    let [w, e] = WHERE[g] || []; if (!w) return; if (g === 'prod' && !d.home.includes('products')) w = 'list'; if (g === 'nav' && screen === 'list') w = 'list';
+    if (w !== screen) { screen = w; show(); fit(); } if (!e) return; const el = app.querySelector(`[data-e=${e}]`), bd = el?.closest('.bd'); if (!el) return;
+    if (bd) { const k = app.closest('.phn')._k || 1, y = (el.getBoundingClientRect().top - bd.getBoundingClientRect().top) / k; bd.scrollTo({ top: bd.scrollTop + y - 56, behavior: calm.matches ? 'auto' : 'smooth' }); }
+    if (hit) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 1100); }
   };
 
+  /* ───── الاختيارات: كل واحد صورة مصغّرة من الشاشة نفسها ───── */
+  const wrap = (x) => `<div class="pad">${x}</div>`, with_ = (o) => ({ ...d, ...o });
+  const OPTS = {
+    header: { h: 118, list: [['full', 'ملوّن'], ['white', 'أبيض'], ['curve', 'بزوايا مدوّرة'], ['search', 'مع البحث']], html: (v) => V.header(with_({ header: v }), view()) },
+    login: { h: 700, list: [['clean', 'بسيط'], ['wave', 'رأس ملوّن'], ['card', 'بطاقة'], ['photo', 'صورتك']], html: (v) => V.login(with_({ login: v }), view()) },
+    banner: { h: 182, list: [['color', 'بلون التطبيق'], ['photo', 'صورتك']], html: (v) => wrap(V.banner(with_({ banner: v }), view())).replace('padding', 'p') },
+    fam: { h: 332, list: [['card', 'بطاقات'], ['circle', 'دوائر'], ['cover', 'صور كبيرة'], ['wide', 'صورة واسم'], ['row', 'قائمة']], html: (v) => wrap(V.families(with_({ fam: v }))) },
+    prod: { h: 372, list: [['grid', 'اثنان في السطر'], ['line', 'قائمة'], ['big', 'صورة كبيرة'], ['mini', 'ثلاثة في السطر']], html: (v) => wrap(V.products(with_({ prod: v }), 6)) },
+    corner: { h: 150, dw: 240, list: [['soft', 'ناعمة'], ['round', 'دائرية'], ['square', 'مستقيمة']], html: (v) => `<div class="fo" style="margin:0;padding:18px;${Object.entries(V.vars(with_({ corner: v }))).filter(([k]) => /^--r/.test(k)).map((x) => x.join(':')).join(';')}"><div class="fd">${V.ic('user', 20)}<span>الاسم</span></div><i class="bg" style="margin:0">دخول</i></div>` },
+    buy: { h: 292, dw: 210, list: [['text', 'مع الكتابة'], ['line', 'إطار فقط'], ['plus', 'علامة +']], html: (v) => `<div style="padding:10px 0;margin:0 -6px">${V.products(with_({ buy: v, prod: 'grid' }), 1).replace('class="pr', 'style="grid-template-columns:1fr" class="pr')}</div>` },
+    nav: { h: 104, list: [['pill', 'خلفية ناعمة'], ['line', 'خط علوي'], ['float', 'شريط عائم'], ['fill', 'ملوّن']], html: (v) => `<div style="flex:1;background:var(--bg)"></div>` + V.nav(with_({ nav: v })) },
+  };
+  /* أشكال جاهزة: تغيّر الشكل كله، والألوان والكتابة والصور تبقى */
+  const LOOKS = [
+    ['كلاسيكي', { header: 'full', login: 'clean', banner: 'color', home: ['banner', 'families', 'products'], fam: 'card', prod: 'grid', buy: 'text', corner: 'soft', nav: 'pill', bg: 'gray' }],
+    ['سوق', { header: 'search', login: 'wave', banner: 'color', home: ['banner', 'families', 'products'], fam: 'circle', prod: 'grid', buy: 'plus', corner: 'round', nav: 'pill', bg: 'white' }],
+    ['ناعم', { header: 'curve', login: 'wave', banner: 'color', home: ['families', 'banner', 'products'], fam: 'wide', prod: 'grid', buy: 'line', corner: 'round', nav: 'float', bg: 'tint' }],
+    ['أنيق', { header: 'white', login: 'clean', banner: 'color', home: ['banner', 'families', 'products'], fam: 'cover', prod: 'mini', buy: 'plus', corner: 'square', nav: 'line', bg: 'white' }],
+    ['جريء', { header: 'full', login: 'card', banner: 'color', home: ['families', 'products'], fam: 'cover', prod: 'big', buy: 'text', corner: 'soft', nav: 'fill', bg: 'tint' }],
+    ['سريع', { header: 'search', login: 'card', banner: 'color', home: ['products', 'families'], fam: 'row', prod: 'line', buy: 'plus', corner: 'soft', nav: 'line', bg: 'gray' }],
+  ];
+  const isLook = (o) => Object.entries(o).every(([k, v]) => JSON.stringify(d[k]) === JSON.stringify(v));
+  const tile = (v, t, h, dw) => `<button type="button" class="tile" data-v="${v}"><span class="th" style="--h:${h}${dw ? ';--dw:' + dw : ''}" aria-hidden="true"><span class="sv"></span></span><b>${t}</b></button>`;
+  const PH = '<span class="add"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.010"/></svg>أضف صورة</span>';
+
+  $('looks').innerHTML = LOOKS.map(([t], i) => tile(i, t, 760)).join('');
+  $('looks').onclick = (e) => { const b = e.target.closest('.tile'); if (!b) return; const o = LOOKS[b.dataset.v][1]; if (isLook(o)) return; keep(); Object.assign(d, structuredClone(o)); if (screen !== 'home') screen = 'home'; paint(); fit(); app.querySelector('.bd')?.scrollTo(0, 0); };
+  for (const box of document.querySelectorAll('.tiles[data-k]')) {
+    const k = box.dataset.k, o = OPTS[k]; box.setAttribute('role', 'group'); box.setAttribute('aria-label', box.previousElementSibling?.textContent || 'شكل الشاشة'); box.innerHTML = o.list.map(([v, t]) => tile(v, t, o.h, o.dw)).join('');
+    box.onclick = (e) => {
+      const b = e.target.closest('.tile'); if (!b) return; const v = b.dataset.v; if (v === 'photo' && !photos[k]) return pickPhoto(k);
+      if (k === 'fam' && !d.home.includes('families') || k === 'banner' && !d.home.includes('banner')) { keep(); d.home = k === 'fam' ? [...d.home, 'families'] : ['banner', ...d.home]; d[k] = v; paint(); } else set(k, v);
+      if (k === 'buy' && d.prod === 'mini' && v !== 'plus') { d.prod = 'grid'; paint(); } look(k);
+    };
+    if (o.list.some(([v]) => v === 'photo')) { const c = document.createElement('button'); c.type = 'button'; c.className = 'lnk chg'; c.textContent = 'تغيير الصورة'; c.dataset.p = k; c.onclick = () => pickPhoto(k); box.after(c); }
+  }
+  /* يحدّث اللوحة المفتوحة وحدها */
+  const panel = () => {
+    const now = document.querySelector(`[data-s=${step}]`);
+    if (step === 'look') LOOKS.forEach(([, o], i) => { const b = $('looks').children[i], x = b.querySelector('.sv'), m = with_(o); b.setAttribute('aria-pressed', isLook(o)); x.style.cssText = Object.entries(V.vars(m)).map((y) => y.join(':')).join(';'); fill(x, V.home(m, view())); });
+    for (const box of now.querySelectorAll('.tiles[data-k]')) { const k = box.dataset.k; for (const b of box.children) { const v = b.dataset.v; b.setAttribute('aria-pressed', d[k] === v); fill(b.querySelector('.sv'), v === 'photo' && !photos[k] ? PH : OPTS[k].html(v)); } }
+    for (const c of now.querySelectorAll('.chg')) c.hidden = d[c.dataset.p] !== 'photo';
+    if (step === 'colors') colors(); if (step === 'home') order();
+  };
+  const fill = (el, html) => { if (el._h !== html) { el._h = html; el.innerHTML = html; } };
+
+  /* ───── الصور: إعلان وخلفية الدخول ───── */
+  const SIZE = { banner: [1200, 475], login: [900, 1250] }; let want;
+  const pickPhoto = (k) => { want = k; $('pfile').click(); };
+  $('pfile').onchange = async () => {
+    const f = $('pfile').files[0], k = want; $('pfile').value = ''; if (!f) return;
+    try { const im = await open(f), [w, h] = SIZE[k], [c, x] = canvas(w, h), z = Math.max(w / im.naturalWidth, h / im.naturalHeight); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, (w - im.naturalWidth * z) / 2, (h - im.naturalHeight * z) / 2, im.naturalWidth * z, im.naturalHeight * z); keep(); photos = { ...photos, [k]: c.toDataURL('image/jpeg', .82) }; d[k] = 'photo'; if (k === 'banner' && !d.home.includes('banner')) d.home = ['banner', ...d.home]; paint(); look(k); }
+    catch { toast('تعذّر فتح هذه الصورة. جرّب صورة أخرى.', 1); }
+  };
+
+  /* ───── الألوان ───── */
+  const INKS = ['#1f9d74', '#1d6fb8', '#283593', '#6a3fa0', '#d42a55', '#c0392b', '#e8590c', '#f2b705', '#7a4a2a', '#22262e'], BGS = [['gray', 'رمادي فاتح'], ['white', 'أبيض'], ['cream', 'كريمي'], ['cool', 'أزرق فاتح'], ['tint', 'من لون التطبيق']];
+  const NAMES = ['أخضر', 'أزرق', 'كحلي', 'بنفسجي', 'وردي', 'أحمر', 'برتقالي', 'أصفر', 'بني', 'أسود'];
+  const colors = () => {
+    for (const box of document.querySelectorAll('.sws')) {
+      const k = box.dataset.c, cur = d[k]; let h = '';
+      const one = (v, t, on) => `<button type="button" style="--v:${v}" data-v="${v}" aria-label="${t}" title="${t}" aria-pressed="${on}"></button>`, wide = (v, bg, t, on) => `<button type="button" class="wide" style="--v:${bg}" data-v="${v}" aria-pressed="${on}"><i></i>${t}</button>`;
+      if (k === 'bg') h = BGS.map(([v, t]) => `<button type="button" class="wide" data-v="${v}" style="--v:${V.back(d, v)}" aria-pressed="${cur === v}"><i></i>${t}</button>`).join('');
+      else {
+        const known = [...INKS, src?.color, '']; if (k === 'b') h += wide('', d.c, 'مثل التطبيق', !cur); else if (src) h += wide(src.color, src.color, 'من شعارك', cur === src.color);
+        h += INKS.map((v, i) => one(v, NAMES[i], cur === v && !(k === 'c' && src?.color === v))).join('') + `<label class="wide any${known.includes(cur) ? '' : ' on'}"${known.includes(cur) ? '' : ` style="--v:${cur}"`}><i${known.includes(cur) ? '' : ` style="background:${cur}"`}></i>لون آخر<input type="color" value="${cur || d.c}" aria-label="لون آخر"></label>`;
+      }
+      if (box.contains(document.activeElement) && document.activeElement.type === 'color') { box.querySelector('.any i').style.background = cur || d.c; for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === cur); box.querySelector('.any').classList.add('on'); continue; }
+      if (box._h === h) continue; const f = box.contains(document.activeElement) && document.activeElement.dataset.v; box._h = h; box.innerHTML = h; if (typeof f === 'string') box.querySelector(`[data-v="${f}"]`)?.focus();
+    }
+  };
+  for (const box of document.querySelectorAll('.sws')) {
+    const k = box.dataset.c; box.setAttribute('role', 'group'); box.setAttribute('aria-label', box.previousElementSibling.textContent);
+    box.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (k === 'c' && b.dataset.v !== d.c) { keep(); own = b.dataset.v !== src?.color; d.c = b.dataset.v; paint(); } else set(k, b.dataset.v); if (k === 'b') look('b'); };
+    box.oninput = (e) => { if (e.target.type !== 'color') return; keep('ink' + k); if (k === 'c') own = true; d[k] = e.target.value.toLowerCase(); paint(); };
+    box.addEventListener('change', () => { last = ''; });
+  }
+
+  /* ───── ترتيب الشاشة: بالسحب أو بأسهم لوحة المفاتيح ───── */
+  const PART = { banner: 'الإعلان', families: 'العائلات', products: 'المنتجات' }; let rows = null;
+  const order = () => {
+    rows = [...new Set([...(rows || []).length ? merge() : d.home, ...Object.keys(PART)])];
+    const h = rows.map((k) => { const on = d.home.includes(k), lone = on && k !== 'banner' && d.home.filter((x) => x !== 'banner').length === 1; return `<li data-k="${k}" class="${on ? '' : 'no'}"><button type="button" class="gr" aria-label="نقل ${PART[k]}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><b>${PART[k]}</b><button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="إظهار ${PART[k]}"${lone ? ' disabled' : ''}><i></i></button></li>`; }).join('');
+    const o = $('order'), f = o.contains(document.activeElement) && [document.activeElement.closest('li').dataset.k, document.activeElement.className]; if (o._h === h) return; o._h = h; o.innerHTML = h; if (f) o.querySelector(`[data-k=${f[0]}] .${f[1]}`)?.focus();
+  };
+  const merge = () => { const q = [...d.home]; return rows.map((k) => d.home.includes(k) ? q.shift() : k); }; // المخفي يبقى في مكانه
+  const place = (k, to) => { const r = rows.filter((x) => x !== k); r.splice(to, 0, k); if (r.join() === rows.join()) return; rows = r; const n = r.filter((x) => d.home.includes(x)); if (n.join() !== d.home.join()) set('home', n); else order(); look('order'); };
+  $('order').onclick = (e) => { const b = e.target.closest('.sw'); if (!b) return; const k = b.closest('li').dataset.k, on = !d.home.includes(k); set('home', rows.filter((x) => x === k ? on : d.home.includes(x))); if (screen !== 'home') { screen = 'home'; show(); fit(); } if (on) look({ banner: 'banner', families: 'fam', products: 'prod' }[k]); };
+  $('order').onkeydown = (e) => { const by = { ArrowUp: -1, ArrowDown: 1 }[e.key], g = e.target.closest('.gr'); if (!by || !g) return; e.preventDefault(); const k = g.closest('li').dataset.k; place(k, Math.max(0, Math.min(2, rows.indexOf(k) + by))); };
+  $('order').onpointerdown = (e) => {
+    const g = e.target.closest('.gr'); if (!g || e.button) return; e.preventDefault(); const li = g.closest('li'), all = [...$('order').children], from = all.indexOf(li), H = 70, y0 = e.clientY; let to = from; li.classList.add('up'); g.setPointerCapture(e.pointerId);
+    g.onpointermove = (m) => { const dy = Math.max(-from * H, Math.min((2 - from) * H, m.clientY - y0)); to = Math.round(from + dy / H); li.style.transform = `translateY(${dy}px)`; all.forEach((x, i) => { if (x !== li) x.style.transform = i > from && i <= to ? `translateY(-${H}px)` : i < from && i >= to ? `translateY(${H}px)` : ''; }); };
+    g.onpointerup = g.onpointercancel = (u) => { g.onpointermove = g.onpointerup = g.onpointercancel = null; li.classList.remove('up'); $('order')._h = ''; if (u.type === 'pointerup' && to !== from) place(li.dataset.k, to); else order(); };
+  };
+
+  /* ───── الخطوات ───── */
+  const VIEW = { shop: 'home', look: 'home', colors: 'home', login: 'login', home: 'home', items: 'home', buttons: 'list', done: 'home' };
+  const goTo = (s, g, w = VIEW[s]) => {
+    const same = s === step && !document.querySelector(`[data-s=${s}]`).hidden; step = s; last = '';
+    for (const x of document.querySelectorAll('[data-s]')) x.hidden = x.dataset.s !== s; for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === s ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
+    const i = STEPS.indexOf(s); $('count').textContent = `${i + 1} من ${STEPS.length}`; $('prev').style.visibility = i ? '' : 'hidden'; $('next').hidden = s === 'done'; $('next').textContent = i === STEPS.length - 2 ? 'إنهاء' : 'التالي';
+    if (w !== screen) { screen = w; show(); fit(); } if (!same) { $('steps').scrollTop = 0; app.querySelector('.bd')?.scrollTo(0, 0); } panel(); fin();
+    for (const t of document.querySelectorAll(`[data-s=${s}] .tiles`)) { const b = t.querySelector('[aria-pressed=true]'); if (b && t.scrollWidth > t.clientWidth) t.scrollLeft += b.getBoundingClientRect().left - t.getBoundingClientRect().left - (t.clientWidth - b.offsetWidth) / 2; }
+    const el = g && $('g-' + g); if (el) { el.scrollIntoView({ block: 'nearest', behavior: calm.matches || !same ? 'auto' : 'smooth' }); el.classList.remove('hi'); void el.offsetWidth; el.classList.add('hi'); }
+  };
+  document.querySelector('.rail').onclick = (e) => { const b = e.target.closest('button'); if (b) goTo(b.dataset.go); };
+  $('prev').onclick = () => goTo(STEPS[STEPS.indexOf(step) - 1]);
+  $('next').onclick = () => { if (step === 'shop' && !okName()) return needName(); goTo(STEPS[STEPS.indexOf(step) + 1]); };
+  const needName = () => { if (step !== 'shop') goTo('shop'); toast('اكتب اسم متجرك أولاً.', 1); const n = $('name'); n.classList.add('shake'); setTimeout(() => n.classList.remove('shake'), 450); n.focus(); };
+  $('scr').onclick = (e) => { const b = e.target.closest('button'); if (b) { screen = b.dataset.w; show(); fit(); } };
+
+  /* الضغط على جزء في الهاتف يفتح خياراته */
+  const EDIT = { header: ['home', 'header'], banner: ['home', 'banner'], families: ['items', 'fam'], products: ['items', 'prod'], buy: ['buttons', 'buy'], nav: ['buttons', 'nav'], login: ['login', 'login'], bg: ['colors', 'bg'] };
+  app.onclick = (e) => { const el = e.target.closest('[data-e]'); if (!el) return; if (e.target.closest('.lg, .who b, .h-full .tt, .hd .tt') && screen !== 'list') return goTo('shop', null, screen); goTo(...EDIT[el.dataset.e], screen); };
+
+  for (const k of ['hello', 'say']) { $(k).value = d[k]; $(k).oninput = () => { keep('t' + k); d[k] = $(k).value.trim(); paint(); }; $(k).onfocus = () => look({ hello: 'login', say: 'banner' }[k], false); $(k).onblur = () => { last = ''; }; }
+  for (const i of document.querySelectorAll('.panel input[maxlength]')) i.onkeydown = (e) => { if (e.key === 'Enter') { i.blur(); if (i.id === 'name') $('next').click(); } };
+  $('name').oninput = () => paint();
+  $('choose').onclick = () => $('file').click(); $('file').onchange = () => take($('file').files[0]);
+  $('fit').onclick = (e) => { const m = e.target.closest('button')?.dataset.m; if (m && m !== mode) { keep(); mode = m; paint(); } };
+  for (const [ev, on] of [['dragover', 1], ['dragleave', 0], ['drop', 0]]) $('panel').addEventListener(ev, (e) => { if (step !== 'shop') return; e.preventDefault(); $('pick').classList.toggle('drop', !!on); if (ev === 'drop') take(e.dataTransfer.files[0]); });
+  let tt; const toast = (m, bad) => { const t = $('toast'); t.textContent = m; t.className = 'toast on' + (bad ? ' no' : ''); clearTimeout(tt); tt = setTimeout(() => { t.className = 'toast' + (bad ? ' no' : ''); }, 2800); };
+
+  /* ───── التجهيز ───── */
+  const say = (m) => { $('merr').textContent = m; };
   const send = (body, tick) => new Promise((yes, no) => {
     const x = new XMLHttpRequest(); x.open('POST', API + 'new'); x.responseType = 'json'; x.timeout = 90000; x.upload.onprogress = (e) => { if (e.lengthComputable) tick(e.loaded / e.total * .8); };
     x.onload = () => x.status === 200 && x.response?.id ? yes(x.response) : no(x.response?.error || 'تعذّر تجهيز التطبيق. أعد المحاولة.'); x.onerror = x.ontimeout = () => no('لا يوجد اتصال بالإنترنت. أعد المحاولة.'); x.send(body);
   });
 
   const build = async () => {
-    if (busy || !ok()) return; busy = true; say(''); sync(); const bar = (k) => { $('fillb').style.transform = `scaleX(${k})`; }; bar(.06); $('fields').inert = true;
+    if (busy) return; if (!okName()) return needName(); busy = true; say(''); const id = sig(), bar = (k) => { $('fillb').style.transform = `scaleX(${k})`; }; fin(); bar(.06); studio.querySelector('.rail').inert = app.inert = $('walk').inert = $('undo').inert = true;
     try {
-      const f = new FormData(); f.set('name', name()); f.set('color', src.color);
+      const f = new FormData(), pic = async (u) => (await fetch(u)).blob(); f.set('name', name()); f.set('color', d.c); f.set('design', JSON.stringify({ ...d, b: d.b || d.c }));
       f.set('foreground', await blob(draw(432, 288))); f.set('launcher', await blob(draw(192, 192, 42))); f.set('logo', await blob(draw(512)));
-      const r = await send(f, bar); bar(1); await new Promise((d) => setTimeout(d, 400)); busy = false; ready(r); try { localStorage.setItem(KEY, r.id); } catch {}
-      $('inst').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-    } catch (e) { busy = false; say(typeof e === 'string' ? e : 'تعذّر تجهيز الشعار. جرّب صورة أخرى.'); sync(); }
-    $('fields').inert = false; bar(0);
+      if (d.banner === 'photo') f.set('banner', await pic(photos.banner)); if (d.login === 'photo') f.set('login', await pic(photos.login));
+      const r = await send(f, bar); bar(1); await new Promise((ok) => setTimeout(ok, 400)); made = { id: r.id, name: r.name, sig: id }; save();
+    } catch (e) { say(typeof e === 'string' ? e : 'تعذّر تجهيز الصور. جرّب صورة أخرى.'); }
+    busy = false; studio.querySelector('.rail').inert = app.inert = $('walk').inert = $('undo').inert = false; bar(0); fin();
   };
+  $('go').onclick = build;
 
   /* ───── جاهز: التحميل على الهاتف، أو رمز QR من الحاسوب ───── */
   const page = (id) => location.origin + location.pathname + '?a=' + id;
-  const ready = (r) => {
-    made = r; sync(); const file = `${API}get/${r.id}/app.apk`, dl = $('dl');
+  const fin = () => {
+    if (step !== 'done') return; const dl = $('dl'); $('go').hidden = !!made; $('go').disabled = busy; dl.hidden = !made || IOS; $('qr').hidden = !made || ANDROID; $('inst').hidden = !made;
+    $('got').textContent = busy ? 'نجهّز تطبيقك…' : 'تجهيز التطبيق'; $('hint').textContent = busy || made ? '' : 'يأخذ ثواني فقط. لهواتف أندرويد.'; if (!made) return;
     /* متصفّح فيسبوك وإنستغرام لا يحمّل ملفات التطبيقات: نفتح الصفحة نفسها في Chrome */
-    dl.href = INAPP ? `intent://${page(r.id).replace(/^https?:\/\//, '')}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;end` : file;
+    dl.href = INAPP ? `intent://${page(made.id).replace(/^https?:\/\//, '')}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;end` : `${API}get/${made.id}/app.apk`;
     dl.lastElementChild.textContent = INAPP ? 'افتح في Chrome للتحميل' : 'تحميل التطبيق، جاهز الآن';
-    if (!ANDROID) { const { n, d } = qr(page(r.id)); $('qrs').setAttribute('viewBox', `-2 -2 ${n + 4} ${n + 4}`); $('qrs').innerHTML = `<path fill="currentColor" d="${d}"/>`; }
-    if (IOS) { dl.hidden = true; $('qrt').textContent = 'التطبيق لهواتف أندرويد'; $('qrp').textContent = 'وجّه كاميرا هاتف أندرويد إلى الرمز، أو أرسل له الرابط.'; }
+    if (!ANDROID) { const { n, d: q } = qr(page(made.id)); $('qrs').setAttribute('viewBox', `-2 -2 ${n + 4} ${n + 4}`); $('qrs').innerHTML = `<path fill="currentColor" d="${q}"/>`; }
+    if (IOS) { $('qrt').textContent = 'التطبيق لهواتف أندرويد'; $('qrp').textContent = 'وجّه كاميرا هاتف أندرويد إلى الرمز، أو أرسل له الرابط.'; }
   };
-
-  const shared = async (id) => {
-    try { const r = await fetch(API + 'info/' + id); return r.ok ? await r.json() : r.status === 404 || r.status === 410 ? null : undefined; } catch { return undefined; }
-  };
-
-  $('choose').onclick = () => $('file').click(); $('file').onchange = () => take($('file').files[0]);
-  $('name').oninput = () => { say(''); if (made) made = null; sync(); };
-  $('fit').onclick = (e) => { const m = e.target.closest('button')?.dataset.m; if (m && m !== mode) { mode = m; stale(); paint(); } };
-  $('mf').onsubmit = (e) => { e.preventDefault(); document.activeElement?.blur?.(); build(); };
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText(page(made.id)); $('copy').textContent = 'نُسخ الرابط'; } catch { prompt('الرابط', page(made.id)); } setTimeout(() => { $('copy').textContent = 'نسخ الرابط'; }, 2500); };
-  $('again').onclick = () => { location.href = location.pathname; };
-  for (const [ev, on] of [['dragover', 1], ['dragleave', 0], ['drop', 0]]) $('mf').addEventListener(ev, (e) => { e.preventDefault(); $('pick').classList.toggle('drop', !!on); if (ev === 'drop' && !busy && !$('fields').hidden) take(e.dataTransfer.files[0]); });
-
-  const blank = () => { const [c, x] = canvas(64); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#1f9d74'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(32, 20); x.lineTo(32, 44); x.moveTo(20, 32); x.lineTo(44, 32); x.stroke(); return c.toDataURL(); };
-  look(blank(), '#1f9d74'); sync();
+  const shared = async (id) => { try { const r = await fetch(API + 'info/' + id); return r.ok ? await r.json() : r.status === 404 || r.status === 410 ? null : undefined; } catch { return undefined; } };
 
   (async () => {
-    const id = new URLSearchParams(location.search).get('a'); let last; try { last = localStorage.getItem(KEY); } catch {}
+    const id = new URLSearchParams(location.search).get('a');
     if (id && /^[a-z0-9]{10}$/.test(id)) {
-      $('fields').hidden = true; $('hint').textContent = 'لحظة…'; $('go').hidden = true; const r = await shared(id);
-      if (r) { const im = $('mine'); im.hidden = false; im.querySelector('img').src = API + 'icon/' + id; im.querySelector('h2').textContent = r.name; $('name').value = r.name; look(API + 'icon/' + id, r.color); ready(r); return; }
-      $('fields').hidden = false; sync(); say(r === null ? 'انتهت صلاحية هذا الرابط. أنشئ التطبيق من جديد.' : 'لا يوجد اتصال بالإنترنت. أعد فتح الصفحة.'); return;
+      document.body.classList.add('shared'); step = 'done'; for (const x of document.querySelectorAll('[data-s]')) x.hidden = x.dataset.s !== 'done'; $('back').href = 'create.html'; $('back').textContent = 'صمّم تطبيقك'; $('go').hidden = true; $('hint').textContent = 'لحظة…';
+      const r = await shared(id); if (r) { made = r; $('mimg').src = API + 'icon/' + id; $('mname').textContent = r.name; fin(); return; }
+      $('mimg').hidden = true; $('mname').textContent = r === null ? 'انتهت صلاحية هذا الرابط' : 'لا يوجد اتصال بالإنترنت'; $('hint').textContent = r === null ? 'اطلب من صاحبه رابطاً جديداً.' : 'أعد فتح الصفحة.'; return;
     }
-    if (last && /^[a-z0-9]{10}$/.test(last)) { const r = await shared(last); if (r) { const l = $('last'); l.href = '?a=' + last; l.querySelector('img').src = API + 'icon/' + last; l.querySelector('b').textContent = r.name; l.hidden = false; } else if (r === null) try { localStorage.removeItem(KEY); } catch {} }
+    await restore(); paint(); goTo('shop'); fit(); if (made && await shared(made.id) === null) { made = null; save(); fin(); }
+    document.fonts?.load('700 100px Readex', name() || 'م').then(() => { if (!src) paint(); });
   })();
 })();

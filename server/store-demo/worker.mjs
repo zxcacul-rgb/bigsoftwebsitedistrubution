@@ -1,17 +1,17 @@
 /* ─────────────────────────────────────────────
-   خادم «إنشاء متجري (نسخة تجريبية)» — Cloudflare Worker + D1 + KV
-   POST  /demo-app/new             اسم + شعار ← تطبيق جاهز {id, name, size}
+   خادم «صمّم تطبيق متجرك» — Cloudflare Worker + D1 + KV
+   POST  /demo-app/new             اسم + شعار + تصميم ← تطبيق جاهز {id, name, size}
    GET   /demo-app/get/ID/*.apk    تنزيل التطبيق (يدعم الاستئناف بعد انقطاع الشبكة)
    GET   /demo-app/info/ID         اسم التطبيق ولونه وحجمه
    GET   /demo-app/icon/ID         شعاره
-   POST  /demo-app/trial           {a, d} ← {now, exp}: عدّاد 7 أيام لكل هاتف
+   POST  /demo-app/trial           {a, d} ← {now, exp}: للتطبيقات المثبّتة من النسخة 1.0.0 وحدها، والجديدة بلا مدة
    ───────────────────────────────────────────── */
 import { buildTail } from './apk.mjs';
 
 const DAY = 86_400_000, TRIAL = 7 * DAY, KEEP = 30 * 86_400; // نحتفظ بكل تطبيق منشأ 30 يوماً
 const PER_IP = 40; // تطبيقات في اليوم لكل عنوان إنترنت (عناوين الهاتف في الجزائر مشتركة)
-const NAME = 30, PNG_MAX = 900_000;
-const enc = new TextEncoder();
+const NAME = 30, SAY = 40, PNG_MAX = 900_000, JPG_MAX = 700_000;
+const enc = new TextEncoder(), dec = new TextDecoder();
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -39,7 +39,7 @@ const loadKit = (env) => (kit ??= (async () => {
 
 /* ───── الإنشاء ───── */
 /* اسم صالح تحت أيقونة هاتف: بلا رموز تحكّم أو اتجاه أو إيموجي */
-export const cleanName = (s) => String(s ?? '').normalize('NFC').replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\u{10000}-\u{10ffff}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, NAME).trim();
+export const cleanName = (s, max = NAME) => String(s ?? '').normalize('NFC').replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\u{10000}-\u{10ffff}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
 
 /* PNG سليم بالمقاس المطلوب بالضبط، ولا شيء بعد نهايته */
 const isPng = (b, side) => {
@@ -49,35 +49,65 @@ const isPng = (b, side) => {
   return false;
 };
 
-/* يلفّ الشعار والاسم حول الأساس الحالي ويحفظ الذيل */
-const pack = async (env, id, name, color, img) => {
+/* JPEG سليم بالمقاس المطلوب بالضبط: نقرأ أقسامه حتى قسم المقاس، وينتهي بعلامة النهاية */
+const isJpg = (b, w, h) => {
+  const n = b.length; if (n < 64 || n > JPG_MAX || b[0] !== 0xff || b[1] !== 0xd8 || b[n - 2] !== 0xff || b[n - 1] !== 0xd9) return false;
+  for (let p = 2; p + 9 < n && b[p] === 0xff;) {
+    const t = b[p + 1], len = b[p + 2] << 8 | b[p + 3]; if (len < 2) return false;
+    if (t >= 0xc0 && t <= 0xc2) return (b[p + 5] << 8 | b[p + 6]) === h && (b[p + 7] << 8 | b[p + 8]) === w;
+    if (t === 0xda) return false; p += 2 + len;
+  }
+  return false;
+};
+
+/* ───── التصميم ─────
+   نفس الأسماء والقيم في ثلاثة أماكن: assets/js/store-view.js وهنا وفي bigsoftdemo/lib/design/design.dart.
+   أول قيمة في كل سطر هي الافتراض، وكل ما ليس في القائمة يُهمل. */
+const DESIGN = {
+  bg: ['gray', 'white', 'cream', 'cool', 'tint'], header: ['full', 'white', 'curve', 'search'], login: ['clean', 'wave', 'card', 'photo'], banner: ['color', 'photo'],
+  fam: ['card', 'circle', 'wide', 'cover', 'row'], prod: ['grid', 'line', 'big', 'mini'], buy: ['text', 'line', 'plus'], corner: ['soft', 'square', 'round'], nav: ['pill', 'line', 'float', 'fill'],
+};
+const HOME = ['banner', 'families', 'products'], HEX = /^#[0-9a-f]{6}$/i, PHOTO = { banner: [1200, 475], login: [900, 1250] };
+export const cleanDesign = (raw, color, img = {}) => {
+  let r; try { r = JSON.parse(raw); } catch {} if (!r || typeof r !== 'object') r = {};
+  const d = { c: color, b: HEX.test(r.b) ? r.b.toUpperCase() : color };
+  for (const k in DESIGN) d[k] = DESIGN[k].includes(r[k]) ? r[k] : DESIGN[k][0];
+  if (d.banner === 'photo' && !img.banner) d.banner = 'color'; if (d.login === 'photo' && !img.login) d.login = 'card';
+  d.say = cleanName(r.say, SAY); d.hello = cleanName(r.hello, SAY);
+  const home = Array.isArray(r.home) ? [...new Set(r.home.filter((x) => HOME.includes(x)))] : []; d.home = home.some((x) => x !== 'banner') ? home : HOME;
+  return d;
+};
+
+/* يلفّ الشعار والاسم والتصميم حول الأساس الحالي ويحفظ الذيل */
+const pack = async (env, id, name, color, design, img) => {
   const { base, sign } = await loadKit(env), N = base.names;
   /* الاسم تحت الأيقونة: فوق النص المحجوز مباشرة. [طول بالحروف][طول بالبايت][النص][0] */
   const label = enc.encode(name), arsc = base.arsc.slice(); arsc[base.label - 2] = name.length; arsc[base.label - 1] = label.length; arsc.set(label, base.label); arsc[base.label + label.length] = 0;
   const { tail, at } = await buildTail(base, [
     { name: N.logo, data: img.logo }, { name: N.foreground, data: img.foreground }, { name: N.launcher, data: img.launcher },
-    { name: N.config, data: enc.encode(JSON.stringify({ id, name, color })) }, { name: N.arsc, data: arsc },
+    { name: N.config, data: enc.encode(JSON.stringify({ id, name, color, design })) }, ...Object.keys(PHOTO).filter((k) => img[k]).map((k) => ({ name: N[k], data: img[k] })), { name: N.arsc, data: arsc },
   ], sign);
   const metadata = { name, color, size: base.size + tail.length, v: base.v, logo: at[N.logo] };
   await env.KV.put('t:' + id, tail, { expirationTtl: KEEP, metadata });
   return { value: tail, m: metadata, base };
 };
 
-/* التطبيق المحفوظ. إن نُشر بعده أساس أحدث يُجدَّد عليه بنفس شعاره واسمه، فلا يتوقف رابط أُرسل لزبون.
+/* التطبيق المحفوظ. إن نُشر بعده أساس أحدث يُجدَّد عليه بنفس شعاره واسمه وتصميمه، فلا يتوقف رابط أُرسل لزبون.
    الصور الثلاث هي أول مدخلات الذيل بهذا الترتيب: الشعار، الأيقونة، أيقونة الهواتف القديمة. */
 const load = async (env, id) => {
   const got = await env.KV.getWithMetadata('t:' + id, 'arrayBuffer'), m = got?.metadata; if (!got?.value) return null;
   const { base } = await loadKit(env), old = new Uint8Array(got.value); if (m.v === base.v) return { value: old, m, base };
-  const d = new DataView(got.value), img = {}; let p = 0;
-  for (const k of ['logo', 'foreground', 'launcher']) {
-    if (d.getUint32(p, true) !== 0x04034b50) throw new Error('old tail ' + id);
-    const from = p + 30 + d.getUint16(p + 26, true) + d.getUint16(p + 28, true); p = from + d.getUint32(p + 18, true); img[k] = old.slice(from, p);
+  const d = new DataView(got.value), files = []; let p = 0;
+  while (d.getUint32(p, true) === 0x04034b50) {
+    const at = p + 30, n = d.getUint16(p + 26, true), from = at + n + d.getUint16(p + 28, true); p = from + d.getUint32(p + 18, true); files.push([dec.decode(old.subarray(at, at + n)), old.slice(from, p)]);
   }
-  return pack(env, id, m.name, m.color, img);
+  if (files.length < 4) throw new Error('old tail ' + id);
+  const find = (s) => files.find(([n]) => n.endsWith(s))?.[1], img = { logo: files[0][1], foreground: files[1][1], launcher: files[2][1], banner: find('/banner.jpg'), login: find('/login.jpg') };
+  return pack(env, id, m.name, m.color, cleanDesign(JSON.stringify(JSON.parse(dec.decode(find('/demo.json'))).design ?? {}), m.color, img), img);
 };
 
 const create = async (req, env, ip) => {
-  if (Number(req.headers.get('Content-Length') || 0) > 3 * PNG_MAX) return json({ error: 'الشعار كبير جداً. جرّب صورة أخرى.' }, 413);
+  if (Number(req.headers.get('Content-Length') || 0) > 3 * PNG_MAX + 2 * JPG_MAX + 20_000) return json({ error: 'الصور كبيرة جداً. جرّب صوراً أخرى.' }, 413);
   let f; try { f = await req.formData(); } catch { return json({ error: 'الطلب غير مكتمل. أعد المحاولة.' }, 400); }
   const name = cleanName(f.get('name')); if ((name.match(/[\p{L}\p{N}]/gu) || []).length < 2) return json({ error: 'اكتب اسم المتجر بحرفين على الأقل.' }, 400);
   const color = /^#[0-9a-f]{6}$/i.test(f.get('color')) ? f.get('color').toUpperCase() : '#1F9D74';
@@ -85,11 +115,17 @@ const create = async (req, env, ip) => {
     const x = f.get(k); if (!x || typeof x === 'string' || x.size > PNG_MAX) return json({ error: 'الشعار كبير جداً. جرّب صورة أخرى.' }, 400);
     img[k] = new Uint8Array(await x.arrayBuffer()); if (!isPng(img[k], side)) return json({ error: 'تعذّرت قراءة الشعار. جرّب صورة أخرى.' }, 400);
   }
+  for (const k in PHOTO) {
+    const x = f.get(k); if (!x || typeof x === 'string') continue;
+    if (x.size > JPG_MAX) return json({ error: 'الصورة كبيرة جداً. جرّب صورة أخرى.' }, 400);
+    img[k] = new Uint8Array(await x.arrayBuffer()); if (!isJpg(img[k], ...PHOTO[k])) return json({ error: 'تعذّرت قراءة الصورة. جرّب صورة أخرى.' }, 400);
+  }
+  const design = cleanDesign(f.get('design'), color, img);
   const now = Date.now(), made = await env.DB.prepare('SELECT COUNT(*) AS n FROM demos WHERE ip = ? AND at > ?').bind(ip, now - DAY).first();
   if (made.n >= PER_IP) return json({ error: 'أُنشئت تطبيقات كثيرة من هذه الشبكة اليوم. أعد المحاولة غداً أو راسلنا على واتساب.' }, 429);
 
   if (enc.encode(name).length > 120) return json({ error: 'اسم المتجر طويل. اختصره قليلاً.' }, 400);
-  const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''), { size } = (await pack(env, id, name, color, img)).m;
+  const id = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join(''), { size } = (await pack(env, id, name, color, design, img)).m;
   await env.DB.prepare('INSERT INTO demos (id, name, ip, at) VALUES (?, ?, ?, ?)').bind(id, name, ip, now).run();
   return json({ id, name, color, size });
 };
@@ -129,7 +165,7 @@ const download = async (req, env, id, ctx) => {
   return new Response(readable, { status, headers: h });
 };
 
-/* ───── عدّاد التجربة ─────
+/* ───── عدّاد التجربة: للتطبيقات المثبّتة من النسخة 1.0.0 وحدها ─────
    a: معرّف الهاتف (ثابت بعد الحذف والتثبيت)، d: معرّف العتاد (ثابت غالباً بعد إعادة الضبط).
    أيّهما عُرف من قبل = نفس البداية. وساعة الخادم وحدها تُحتسب. */
 const trial = async (req, env, ip) => {
