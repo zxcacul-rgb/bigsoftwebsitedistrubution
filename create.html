@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <script>location.protocol==='http:'&&/(^|\.)bigsoftdistribution\.com$/.test(location.hostname)&&location.replace('https'+location.href.slice(4))</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>صمّم تطبيق متجرك | BIGSOFT DISTRIBUTION</title>
-<meta name="description" content="صمّم تطبيق متجرك بنفسك: الشعار والألوان وشكل كل شاشة، ثم حمّله على هاتفك.">
+<title>أنشئ تطبيق متجرك | BIGSOFT DISTRIBUTION</title>
+<meta name="description" content="أنشئ تطبيق متجرك من اسمه وشعاره، حمّله على هاتفك، ثم أضف العائلات والمنتجات وأسعارها.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#f3f5f0">
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/readex-pro.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/store-view.css">
-<link rel="stylesheet" href="assets/css/create.css">
+<link rel="stylesheet" href="assets/css/create.css?v=1228">
 </head>
 <body class="mk">
 
@@ -21,23 +21,36 @@
     <svg class="mark" viewBox="70 120 384 280" fill="currentColor" aria-hidden="true"><path d="M134 129H313Q330 129 328 146L308 311H191Q178 304 164 304T137 311H78A11.5 11.5 0 0 1 78 288H110A12 12 0 0 0 110 264H102A12 12 0 0 1 102 240H116A12 12 0 0 0 116 216H94A12 12 0 0 1 94 192H103Q108 192 109 186L114.5 146Q116 129 134 129Z"/><path fill-rule="evenodd" d="M341 169H385Q408 169 421 193H388Q374 193 372.5 207L368.5 239Q367 256 383 256H445L446 272H430A8 8 0 0 0 430 288H445L443 311H396Q383 304 370 304T342 311H323Z"/><path d="M387.5 209H427L439 241H383.5ZM91 327H119.5Q113 338 113 351H103Q90 351 91 338ZM203 327H327Q320 338 319 351H207.5Q208 338 203 327ZM409 327H440.5L439 338Q437 351 424 351H414Q414 338 409 327Z"/><path fill-rule="evenodd" d="M164 319a32 32 0 1 1-8 64 32 32 0 0 1 8-64zm-3 20a12 12 0 1 0-2 24 12 12 0 0 0 2-24zM370 319a32 32 0 1 1-8 64 32 32 0 0 1 8-64zm-3 20a12 12 0 1 0-2 24 12 12 0 0 0 2-24z"/></svg>
     <span class="bname" dir="ltr"><b>BIGSOFT</b> <b>DISTRIBUTION</b></span>
   </a>
-  <span class="acts"><button class="btn line" id="undo" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg>تراجع</button><a class="btn line" id="back" href="manage.html">خروج</a></span>
+  <span class="acts"><button class="btn line" id="undo" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg>تراجع</button><span class="me" id="me" hidden></span><a class="btn line" id="back" href="manage.html">رجوع</a></span>
 </header>
 
-<main class="studio" id="studio">
+<main class="studio" id="studio" data-at="auth">
   <nav class="rail" aria-label="خطوات التصميم">
-    <button type="button" data-go="shop"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v9h16v-9M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 19v-5h4v5"/></svg>المتجر</button>
+    <button type="button" data-go="shop"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v9h16v-9M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 19v-5h4v5"/></svg>الاسم</button>
     <button type="button" data-go="look"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM5 9h14M12 9v12"/></svg>الشكل</button>
     <button type="button" data-go="colors"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6.500 6.300 6.500 11a6.500 6.500 0 0 1-13 0C5.500 9.300 12 3 12 3zM9 14.500a3 3 0 0 0 3 3"/></svg>الألوان</button>
     <button type="button" data-go="login"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a1 1 0 0 1 1-1zM12 15v2"/></svg>الدخول</button>
     <button type="button" data-go="home"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
     <button type="button" data-go="items"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg>السلعة</button>
     <button type="button" data-go="buttons"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h12a4 4 0 0 1 0 8h-2M6 14a4 4 0 0 1 0-8M10 11l2.200 9 1.900-3.600L18 14.600z"/></svg>الأزرار</button>
-    <button type="button" data-go="done"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 7.500v6M9.500 11.200l2.500 2.500 2.500-2.500M10.500 17.500h3"/></svg>التطبيق</button>
   </nav>
 
   <section class="panel" id="panel">
     <div class="steps" id="steps">
+
+      <section data-s="auth">
+        <h1 id="ah">أنشئ حسابك</h1><p class="sub" id="asub">ثم تصنع تطبيقك مباشرة.</p>
+        <form id="af" novalidate>
+          <div class="fl" data-in="up"><label for="an">اسم المستخدم</label><input id="an" name="name" maxlength="40" autocomplete="name"></div>
+          <div class="fl" data-in="up in"><label for="ae">البريد الإلكتروني</label><input id="ae" name="email" type="email" dir="ltr" maxlength="120" autocomplete="email" inputmode="email"></div>
+          <div class="fl" data-in="up more"><label for="aw">رقم واتساب</label><input id="aw" name="tel" type="tel" dir="ltr" maxlength="20" autocomplete="tel" placeholder="0550 12 34 56"></div>
+          <div class="fl" data-in="up in"><label for="ap">كلمة المرور</label><div class="pwd"><input id="ap" name="password" type="password" dir="ltr" maxlength="100" autocomplete="new-password"><button type="button" class="see" data-see>إظهار</button></div></div>
+          <p class="err" id="aerr" role="alert"></p>
+          <button class="btn go big" id="ago" type="submit">إنشاء الحساب</button>
+        </form>
+        <p class="alt"><span id="altt">لديك حساب؟</span> <button class="lnk" id="alt" type="button">ادخل</button></p>
+        <button class="lnk mid" id="forgot" type="button" hidden>نسيت كلمة المرور؟</button>
+      </section>
 
       <section data-s="shop" hidden>
         <h1>ابدأ باسم متجرك</h1>
@@ -50,6 +63,7 @@
               <div class="fit" id="fit" role="group" aria-label="مقاس الشعار" hidden><button type="button" data-m="contain">كامل</button><button type="button" data-m="fill">يملأ المربع</button></div>
               <p id="ltip">ليس لديك شعار؟ هذا صنعناه لك من اسمك.</p></div>
           </div></div>
+        <button class="opt" id="opt" type="button"><i aria-hidden="true"></i><span><b>غيّر الشكل والألوان</b><small>اختياري، ويمكنك فعله لاحقاً.</small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
       </section>
 
       <section data-s="look" hidden>
@@ -91,26 +105,8 @@
         <div class="g" id="g-nav"><h2>أزرار أسفل الشاشة</h2><div class="tiles t2" data-k="nav"></div></div>
       </section>
 
-      <section data-s="done" hidden>
-        <div class="mine"><img id="mimg" alt="" width="96" height="96"><h1 id="mname"></h1></div>
-        <p class="err" id="merr" role="alert"></p>
-        <div class="go2"><button class="btn go big" id="go" type="button"><i id="fillb"></i><span id="got">تجهيز التطبيق</span></button>
-        <a class="btn go big" id="dl" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v8.600l2.800-2.800a1 1 0 0 1 1.400 1.400l-4.500 4.500a1 1 0 0 1-1.400 0l-4.500-4.500a1 1 0 0 1 1.400-1.400l2.800 2.800V4a1 1 0 0 1 1-1zM5 18h14a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2z"/></svg><span>تحميل التطبيق</span></a></div>
-        <p class="hint" id="hint" role="status"></p>
-        <div class="qr" id="qr" hidden><svg id="qrs" shape-rendering="crispEdges" role="img" aria-label="رمز لفتح صفحة التحميل على الهاتف"></svg><div><b id="qrt">حمّله على هاتفك مباشرة</b><p id="qrp">افتح كاميرا هاتف الأندرويد ووجّهها إلى الرمز.</p><button class="lnk" id="copy" type="button">نسخ الرابط</button></div></div>
-        <div class="inst" id="inst" hidden>
-          <h2>التثبيت على الهاتف</h2>
-          <ol>
-            <li><b>افتح الملف بعد التنزيل</b><span>إن سألك المتصفح عن الملف، اضغط «تنزيل على أي حال».</span></li>
-            <li><b>اسمح بالتثبيت</b><span>إن ظهر تنبيه، اضغط «متابعة» أو «الإعدادات» وفعّل «السماح من هذا المصدر»، ثم ارجع.</span></li>
-            <li><b>اضغط «تثبيت»</b><span>إن ظهر تنبيه من Google، اختر «مزيد من التفاصيل» ثم «التثبيت على أي حال».</span></li>
-          </ol>
-          <p class="tipx" id="upd">غيّرت التصميم؟ جهّزه من جديد وثبّته فوق القديم.</p>
-          <p class="tipx">السلعة والدخول داخل التطبيق للعرض فقط حتى يُربط بمتجرك.</p>
-        </div>
-      </section>
     </div>
-    <div class="walk" id="walk"><button class="btn line" id="prev" type="button">السابق</button><span id="count" aria-live="polite"></span><button class="btn go" id="next" type="button">التالي</button></div>
+    <div class="walk" id="walk"><p class="err" data-err role="alert"></p><button class="btn go big" data-build type="button"><i class="fillb"></i><span>إنشاء التطبيق</span></button></div>
   </section>
 
   <aside class="stage" aria-label="معاينة تطبيقك">
@@ -118,13 +114,68 @@
     <div class="hold" id="hold"><div class="phn" aria-hidden="true"><div class="scn"><div class="sv" id="app"></div></div></div></div>
     <p class="tap">اضغط على أي جزء في الهاتف لتغييره</p>
   </aside>
+
+  <section class="board" id="board">
+    <header class="bh"><img id="bimg" alt="" width="56" height="56"><div><h1 id="bname"></h1><p id="cnt"></p></div><button class="btn go" id="addp" type="button" hidden>منتج جديد</button></header>
+    <div class="fams" id="fams" role="group" aria-label="العائلات"></div>
+    <div class="ideas" id="ideas" hidden><p>عائلات جاهزة، أضفها بضغطة واحدة:</p><div></div></div>
+    <button class="lnk ed" id="famed" type="button" hidden></button>
+    <div class="find" id="find" hidden><input type="search" id="q" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج"></div>
+    <div class="none" id="none" hidden><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><p id="nonet"></p><button class="btn go" id="nonep" type="button">إضافة منتج</button></div>
+    <div class="items" id="items"></div>
+    <button class="btn line more" id="more" type="button" hidden>عرض المزيد</button>
+  </section>
+
+  <aside class="take" id="take" aria-label="تطبيقك">
+    <div class="mine"><img id="mimg" alt="" width="96" height="96"><h1 id="mname"></h1></div>
+    <p class="err" data-err role="alert"></p>
+    <button class="btn go big" id="go" data-build type="button" hidden><i class="fillb"></i><span>تجهيز التطبيق</span></button>
+    <a class="btn go big" id="dl" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v8.600l2.800-2.800a1 1 0 0 1 1.400 1.400l-4.500 4.500a1 1 0 0 1-1.400 0l-4.500-4.500a1 1 0 0 1 1.400-1.400l2.800 2.800V4a1 1 0 0 1 1-1zM5 18h14a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2z"/></svg><span>تحميل التطبيق</span></a>
+    <p class="hint" id="hint" role="status"></p>
+    <div class="qr" id="qr" hidden><svg id="qrs" shape-rendering="crispEdges" role="img" aria-label="رمز لفتح صفحة التحميل على الهاتف"></svg><div><b id="qrt">حمّله على هاتفك</b><p id="qrp">وجّه كاميرا هاتف الأندرويد إلى الرمز.</p><button class="lnk" id="copy" type="button">نسخ الرابط</button></div></div>
+    <details class="inst" id="inst" hidden><summary>طريقة التثبيت على الهاتف</summary>
+      <ol>
+        <li><b>افتح الملف بعد التنزيل</b><span>إن سألك المتصفح عن الملف، اضغط «تنزيل على أي حال».</span></li>
+        <li><b>اسمح بالتثبيت</b><span>إن ظهر تنبيه، اضغط «متابعة» أو «الإعدادات» وفعّل «السماح من هذا المصدر»، ثم ارجع.</span></li>
+        <li><b>اضغط «تثبيت»</b><span>إن ظهر تنبيه من Google، اختر «مزيد من التفاصيل» ثم «التثبيت على أي حال».</span></li>
+      </ol></details>
+    <button class="btn line wide" id="restyle" type="button">تغيير الشكل</button>
+    <p class="tipx" id="note">منتجاتك محفوظة في هذا المتصفّح. تظهر داخل التطبيق بعد ربطه بمتجرك، وقبل ذلك يعرض أمثلة.</p>
+  </aside>
 </main>
+
+<dialog class="dlg" id="fd" aria-labelledby="fdt"><form id="ff" novalidate>
+  <header><h2 id="fdt"></h2><button type="button" class="x" data-x aria-label="إغلاق">×</button></header>
+  <div class="db">
+    <div class="ph"><label class="pbox" id="fpic" data-empty="أضف صورة"><input type="file" accept="image/*" aria-label="صورة العائلة"><i></i></label><button type="button" class="lnk rmp" hidden>حذف الصورة</button></div>
+    <label for="fn">اسم العائلة</label><input id="fn" maxlength="40" autocomplete="off" placeholder="مثال: مشروبات" enterkeyhint="done">
+    <p class="err" id="fe" role="alert"></p></div>
+  <footer><button class="btn go" type="submit">حفظ</button><button class="btn del" id="fdel" type="button">حذف العائلة</button></footer>
+</form></dialog>
+
+<dialog class="dlg" id="pd" aria-labelledby="pdt"><form id="pform" novalidate>
+  <header><h2 id="pdt"></h2><button type="button" class="x" data-x aria-label="إغلاق">×</button></header>
+  <div class="db">
+    <p class="ok" id="pok" role="status"></p>
+    <div class="pt"><div class="ph"><label class="pbox" id="ppic" data-empty="أضف صورة"><input type="file" accept="image/*" aria-label="صورة المنتج"><i></i></label><button type="button" class="lnk rmp" hidden>حذف الصورة</button></div>
+      <div><label for="pn">اسم المنتج</label><input id="pn" maxlength="80" autocomplete="off" placeholder="مثال: عصير برتقال 1 لتر"></div></div>
+    <div id="prices" class="prices"></div>
+    <button type="button" class="lnk" id="addpr">+ سعر آخر</button><p class="tipx" id="prtip" hidden>لكل زبون سعر واحد منها، تحدّده أنت لاحقاً.</p>
+    <span class="q">العائلة</span><div class="pf" id="pf" role="group" aria-label="العائلة"></div>
+    <details id="pmore"><summary>خيارات أخرى</summary>
+      <div class="two"><div><label for="pq">الكمية المتوفرة</label><input id="pq" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="0"></div><div><label for="pb">الباركود</label><input id="pb" dir="ltr" maxlength="40" autocomplete="off"></div></div>
+      <div class="vis"><span>يظهر للزبائن</span><button type="button" class="sw" id="pv" role="switch" aria-checked="true" aria-label="يظهر للزبائن"><i></i></button></div></details>
+    <p class="err" id="pe" role="alert"></p></div>
+  <footer><button class="btn go" type="submit">حفظ</button><button class="btn line" id="pagain" type="button">حفظ وإضافة آخر</button><button class="btn del" id="pdel" type="button">حذف المنتج</button></footer>
+</form></dialog>
 <input type="file" id="pfile" accept="image/*" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:40px;text-align:center">هذه الصفحة تحتاج JavaScript.</p></noscript>
 
 <script src="assets/js/qr.js"></script>
 <script src="assets/js/store-view.js"></script>
-<script src="assets/js/create.js"></script>
+<script src="assets/js/account.js?v=1228"></script>
+<script src="assets/js/shop.js?v=1228"></script>
+<script src="assets/js/create.js?v=1228"></script>
 </body>
 </html>

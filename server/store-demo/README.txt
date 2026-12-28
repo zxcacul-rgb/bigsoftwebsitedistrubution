@@ -1,6 +1,8 @@
-«صمّم تطبيق متجرك»
+«أنشئ تطبيق متجرك»
 ==================
 الصفحة:   create.html + assets/js/create.js + assets/js/qr.js + assets/css/create.css + assets/css/base.css  (زرّها أسفل manage.html)
+الحساب:   assets/js/account.js ← Firebase الخاص بـ BIGSOFT نفسه: حساب دخول (فيه رقم واتساب) + مستند باسم الزبون يظهر في المفعِّل
+اللوحة:   assets/js/shop.js ← العائلات والمنتجات والأسعار، في متصفّح الزبون وحده (IndexedDB) حتى يُربط المتجر بقاعدته
 المعاينة: assets/js/store-view.js + assets/css/store-view.css ترسم شاشات التطبيق بمقاساتها الحقيقية
 التطبيق:  مشروع Flutter مستقل: DigiSoftApp01/bigsoftdemo  (منفصل تماماً عن bigsoftstore)
 الخادم:   worker.mjs (+ apk.mjs)، ينشر على www.bigsoft.top/demo-app/*
@@ -17,7 +19,9 @@
 
 سلعة الأمثلة وصورها: من رسمنا. node src/store-art.mjs يعيد توليدها للموقع والتطبيق معاً.
 
-لا مدة ولا حسابات: زر «دخول» يفتح التطبيق مباشرة، والطلبيات تبقى على الهاتف حتى يُربط بمتجر.
+رقم واتساب مكانه حساب الدخول وحده (photoUrl، رابط wa.me). السبب في CONTEXT.md.
+
+لا مدة داخل التطبيق ولا حسابات: زر «دخول» يفتح التطبيق مباشرة، والطلبيات تبقى على الهاتف حتى يُربط بمتجر.
 
 ⚠️ المفتاح: ‎.local/store-demo/key.json  — ليس في Git. انسخه إلى مكان آمن.
    ضياعه أو تغييره = لا يقبل الهاتف تثبيت نسخة جديدة فوق القديمة.
@@ -39,4 +43,5 @@
 المسار /trial وجدول trials: باقيان للتطبيقات المثبّتة من النسخة 1.0.0 وحدها (كانت بمدة 7 أيام). احذفهما حين لا يبقى منها شيء.
 
 التجربة محلياً:  node serve.js  ثم http://localhost:5178/create.html
+  الحسابات هناك وهمية: يجيب serve.js بدل Firebase ويحفظها في .local/firebase.json. و OFF=1 يجرّب انقطاع Firestore.
   للمحاكي ابنِ التطبيق مع:  --target-platform android-x64

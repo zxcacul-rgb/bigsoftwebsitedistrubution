@@ -1,13 +1,14 @@
-/* صمّم تطبيق متجرك: كل اختيار يظهر فوراً على الهاتف، ثم تطبيق أندرويد جاهز بالتصميم نفسه.
+/* أنشئ تطبيق متجرك: حساب ← اسم وشعار ← تطبيق جاهز ← لوحة المتجر. والشكل والألوان اختياريان في أي وقت.
+   الحساب في account.js، والعائلات والمنتجات في shop.js، وهنا التصميم وتجهيز ملف التطبيق.
    رسم الشاشات في store-view.js. الصور تُجهَّز هنا داخل المتصفح، والخادم يضعها في ملف التطبيق ويوقّعه. */
 (() => {
   const V = StoreView, $ = (id) => document.getElementById(id), API = /(github\.io|bigsoft\.top|bigsoftdistribution\.com)$/.test(location.hostname) ? 'https://www.bigsoft.top/demo-app/' : 'demo-app/';
   const UA = navigator.userAgent, ANDROID = /Android/i.test(UA), IOS = /iPhone|iPad|iPod/.test(UA) || (/Mac/.test(UA) && navigator.maxTouchPoints > 1), INAPP = ANDROID && /FBAN|FBAV|Instagram|; wv\)/.test(UA);
-  const KEY = 'bs-design', app = $('app'), studio = $('studio'), small = matchMedia('(max-width:900px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
-  const STEPS = ['shop', 'look', 'colors', 'login', 'home', 'items', 'buttons', 'done'];
+  let KEY = ''; const app = $('app'), studio = $('studio'), small = matchMedia('(max-width:900px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const STEPS = ['shop', 'look', 'colors', 'login', 'home', 'items', 'buttons'];
 
   let d = structuredClone(V.DEFAULTS), src = null, mode = 'contain', own = false; // own: اختار لونه بنفسه، فلا يغيّره الشعار
-  let photos = {}, logo = '', step = 'shop', screen = 'home', made = null, busy = false, past = [], last = '';
+  let photos = {}, logo = '', lid = 0, step = 'shop', screen = 'home', made = null, born = false, busy = false, past = [], last = ''; // lid: رقم الشعار الحالي، born: أنشأ تطبيقه من قبل
 
   /* ───── الشعار ───── */
   const canvas = (w, h = w) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; return [c, x]; };
@@ -69,28 +70,29 @@
 
   const take = async (file) => {
     if (!file) return;
-    try { const s = study(await open(file)); if (!s) throw 0; keep(); src = s; mode = s.fill ? 'fill' : 'contain'; if (!own) { d.c = s.color; d.b = ''; } paint(); }
+    try { const s = study(await open(file)); if (!s) throw 0; keep(); src = s; lid = Date.now(); mode = s.fill ? 'fill' : 'contain'; if (!own) { d.c = s.color; d.b = ''; } paint(); }
     catch { toast('تعذّر فتح هذه الصورة. جرّب صورة أخرى.', 1); } finally { $('file').value = ''; }
   };
 
   /* ───── التعديل والتراجع ───── */
-  const snap = () => ({ d: structuredClone(d), src, mode, own, photos: { ...photos } });
+  const snap = () => ({ d: structuredClone(d), src, lid, mode, own, photos: { ...photos } });
   /* key: تعديل متواصل لنفس الشيء (اختيار لون، كتابة) = خطوة تراجع واحدة */
   const keep = (key = '') => { if (key && key === last) return; last = key; past.push(snap()); if (past.length > 60) past.shift(); };
   const set = (k, v, key) => { if (JSON.stringify(d[k]) === JSON.stringify(v)) return; keep(key); d[k] = v; paint(); };
-  $('undo').onclick = () => { const p = past.pop(); if (!p) return; last = ''; ({ d, src, mode, own, photos } = p); for (const k of ['hello', 'say']) $(k).value = d[k]; paint(); };
+  $('undo').onclick = () => { const p = past.pop(); if (!p) return; last = ''; ({ d, src, lid, mode, own, photos } = p); for (const k of ['hello', 'say']) $(k).value = d[k]; paint(); };
 
-  let timer; const save = () => { clearTimeout(timer); timer = setTimeout(() => {
-    const o = { name: $('name').value, d, mode, own, photos, made, logo: null };
+  let timer; const save = () => { clearTimeout(timer); timer = setTimeout(store, 400); }, store = () => {
+    if (!KEY) return; clearTimeout(timer); const o = { name: $('name').value, d, mode, own, photos, made, born, lid, logo: null };
     if (src) { const k = Math.min(1, 512 / Math.max(src.c.width, src.c.height)), [c, x] = canvas(src.c.width * k, src.c.height * k); x.drawImage(src.c, 0, 0, c.width, c.height); o.logo = c.toDataURL('image/png'); }
     try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { try { localStorage.setItem(KEY, JSON.stringify({ ...o, photos: {} })); } catch {} }
-  }, 500); };
+  };
+  addEventListener('pagehide', () => { if (timer) store(); });
   const restore = async () => {
     let o; try { o = JSON.parse(localStorage.getItem(KEY)); } catch {} if (!o?.d) return;
     d = { ...d, ...o.d }; own = !!o.own; photos = o.photos || {}; $('name').value = o.name || ''; $('hello').value = d.hello; $('say').value = d.say;
     if (d.banner === 'photo' && !photos.banner) d.banner = 'color'; if (d.login === 'photo' && !photos.login) d.login = 'card';
-    if (o.logo) try { const im = new Image(); im.src = o.logo; await im.decode(); src = study(im); mode = o.mode; } catch {}
-    made = o.made || null;
+    if (o.logo) try { const im = new Image(); im.src = o.logo; await im.decode(); src = study(im); mode = o.mode; lid = o.lid || 1; } catch {}
+    made = o.made || null; born = !!o.born;
   };
 
   /* ───── الرسم ───── */
@@ -109,12 +111,13 @@
     for (const b of $('scr').children) b.setAttribute('aria-pressed', b.dataset.w === screen);
   };
   const paint = () => {
-    logo = draw(256).toDataURL('image/png'); $('icon').src = $('mimg').src = logo; $('mname').textContent = name() || 'اسم متجرك';
+    logo = draw(256).toDataURL('image/png'); for (const i of ['icon', 'mimg', 'bimg']) $(i).src = logo; for (const i of ['mname', 'bname']) $(i).textContent = name() || 'اسم متجرك';
     $('fit').hidden = !src; $('ltip').hidden = !!src; $('choose').textContent = src ? 'تغيير الصورة' : 'اختر صورة'; for (const b of $('fit').children) b.setAttribute('aria-pressed', b.dataset.m === mode);
-    $('undo').disabled = !past.length; if (made && made.sig !== sig()) made = null;
+    $('undo').disabled = !past.length;
     show(); panel(); fin(); save();
   };
-  const sig = () => { let h = 7; const s = JSON.stringify([name(), d, mode, logo, photos.banner?.length, photos.login?.length]); for (let i = 0; i < s.length; i++) h = h * 31 + s.charCodeAt(i) | 0; return h; };
+  const sig = () => { let h = 7; const s = JSON.stringify([name(), d, src ? [mode, lid] : 0, photos.banner?.length, photos.login?.length]); for (let i = 0; i < s.length; i++) h = h * 31 + s.charCodeAt(i) | 0; return h; };
+  const ready = () => made && (made.sig === sig() || at === 'get'); // التطبيق الجاهز هو التصميم المعروض الآن
 
   /* مقاس الهاتف: يملأ المكان، ولا يصغر حتى تصعب رؤيته */
   const fit = () => {
@@ -229,60 +232,101 @@
   };
 
   /* ───── الخطوات ───── */
-  const VIEW = { shop: 'home', look: 'home', colors: 'home', login: 'login', home: 'home', items: 'home', buttons: 'list', done: 'home' };
+  const VIEW = { shop: 'home', look: 'home', colors: 'home', login: 'login', home: 'home', items: 'home', buttons: 'list' };
   const goTo = (s, g, w = VIEW[s]) => {
-    const same = s === step && !document.querySelector(`[data-s=${s}]`).hidden; step = s; last = '';
+    if (at === 'start' && s !== 'shop') setAt('design'); const same = s === step && !document.querySelector(`[data-s=${s}]`).hidden; step = s; last = '';
     for (const x of document.querySelectorAll('[data-s]')) x.hidden = x.dataset.s !== s; for (const b of document.querySelectorAll('[data-go]')) b.dataset.go === s ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
-    const i = STEPS.indexOf(s); $('count').textContent = `${i + 1} من ${STEPS.length}`; $('prev').style.visibility = i ? '' : 'hidden'; $('next').hidden = s === 'done'; $('next').textContent = i === STEPS.length - 2 ? 'إنهاء' : 'التالي';
+    const on = document.querySelector('.rail [aria-current]'); if (on && small.matches) on.scrollIntoView({ block: 'nearest', inline: 'center' });
     if (w !== screen) { screen = w; show(); fit(); } if (!same) { $('steps').scrollTop = 0; app.querySelector('.bd')?.scrollTo(0, 0); } panel(); fin();
     for (const t of document.querySelectorAll(`[data-s=${s}] .tiles`)) { const b = t.querySelector('[aria-pressed=true]'); if (b && t.scrollWidth > t.clientWidth) t.scrollLeft += b.getBoundingClientRect().left - t.getBoundingClientRect().left - (t.clientWidth - b.offsetWidth) / 2; }
     const el = g && $('g-' + g); if (el) { el.scrollIntoView({ block: 'nearest', behavior: calm.matches || !same ? 'auto' : 'smooth' }); el.classList.remove('hi'); void el.offsetWidth; el.classList.add('hi'); }
   };
   document.querySelector('.rail').onclick = (e) => { const b = e.target.closest('button'); if (b) goTo(b.dataset.go); };
-  $('prev').onclick = () => goTo(STEPS[STEPS.indexOf(step) - 1]);
-  $('next').onclick = () => { if (step === 'shop' && !okName()) return needName(); goTo(STEPS[STEPS.indexOf(step) + 1]); };
-  const needName = () => { if (step !== 'shop') goTo('shop'); toast('اكتب اسم متجرك أولاً.', 1); const n = $('name'); n.classList.add('shake'); setTimeout(() => n.classList.remove('shake'), 450); n.focus(); };
+  const needName = () => { if (at === 'board') setAt('design'); if (step !== 'shop') goTo('shop'); toast('اكتب اسم متجرك أولاً.', 1); const n = $('name'); n.classList.add('shake'); setTimeout(() => n.classList.remove('shake'), 450); n.focus(); };
   $('scr').onclick = (e) => { const b = e.target.closest('button'); if (b) { screen = b.dataset.w; show(); fit(); } };
 
   /* الضغط على جزء في الهاتف يفتح خياراته */
   const EDIT = { header: ['home', 'header'], banner: ['home', 'banner'], families: ['items', 'fam'], products: ['items', 'prod'], buy: ['buttons', 'buy'], nav: ['buttons', 'nav'], login: ['login', 'login'], bg: ['colors', 'bg'] };
-  app.onclick = (e) => { const el = e.target.closest('[data-e]'); if (!el) return; if (e.target.closest('.lg, .who b, .h-full .tt, .hd .tt') && screen !== 'list') return goTo('shop', null, screen); goTo(...EDIT[el.dataset.e], screen); };
+  app.onclick = (e) => { if (at === 'auth') return; const el = e.target.closest('[data-e]'); if (!el) return; if (e.target.closest('.lg, .who b, .h-full .tt, .hd .tt') && screen !== 'list') return goTo('shop', null, screen); goTo(...EDIT[el.dataset.e], screen); };
 
   for (const k of ['hello', 'say']) { $(k).value = d[k]; $(k).oninput = () => { keep('t' + k); d[k] = $(k).value.trim(); paint(); }; $(k).onfocus = () => look({ hello: 'login', say: 'banner' }[k], false); $(k).onblur = () => { last = ''; }; }
-  for (const i of document.querySelectorAll('.panel input[maxlength]')) i.onkeydown = (e) => { if (e.key === 'Enter') { i.blur(); if (i.id === 'name') $('next').click(); } };
+  for (const i of ['name', 'hello', 'say'].map($)) i.onkeydown = (e) => { if (e.key === 'Enter') i.blur(); };
   $('name').oninput = () => paint();
   $('choose').onclick = () => $('file').click(); $('file').onchange = () => take($('file').files[0]);
   $('fit').onclick = (e) => { const m = e.target.closest('button')?.dataset.m; if (m && m !== mode) { keep(); mode = m; paint(); } };
   for (const [ev, on] of [['dragover', 1], ['dragleave', 0], ['drop', 0]]) $('panel').addEventListener(ev, (e) => { if (step !== 'shop') return; e.preventDefault(); $('pick').classList.toggle('drop', !!on); if (ev === 'drop') take(e.dataTransfer.files[0]); });
   let tt; const toast = (m, bad) => { const t = $('toast'); t.textContent = m; t.className = 'toast on' + (bad ? ' no' : ''); clearTimeout(tt); tt = setTimeout(() => { t.className = 'toast' + (bad ? ' no' : ''); }, 2800); };
 
+  /* ───── الحساب ───── */
+  const FORM = {
+    up: ['أنشئ حسابك', 'ثم تصنع تطبيقك مباشرة.', 'إنشاء الحساب', 'لديك حساب؟', 'ادخل'],
+    in: ['ادخل إلى حسابك', 'تطبيقك ولوحة متجرك في انتظارك.', 'دخول', 'ليس لديك حساب؟', 'أنشئ حساباً'],
+    more: ['بقيت خطوة واحدة', 'اكتب رقم واتساب لنتواصل معك.', 'متابعة', '', ''],
+  };
+  let form = 'up', wait = false; const F = { name: $('an'), email: $('ae'), phone: $('aw'), password: $('ap') };
+  const setForm = (f) => {
+    form = f; const [h, s, b, q, a] = FORM[f]; $('ah').textContent = h; $('asub').textContent = s; $('ago').textContent = b; $('altt').textContent = q; $('alt').textContent = a; $('alt').parentElement.hidden = !q; $('forgot').hidden = f !== 'in'; fail('');
+    for (const x of document.querySelectorAll('[data-in]')) x.hidden = !x.dataset.in.split(' ').includes(f); $('ap').autocomplete = f === 'in' ? 'current-password' : 'new-password';
+  };
+  const fail = (t, k, good) => { $('aerr').textContent = t; $('aerr').classList.toggle('good', !!good); for (const x in F) F[x].classList.toggle('bad', x === k); if (k) F[k].focus(); };
+  const okMail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  $('af').onsubmit = async (e) => {
+    e.preventDefault(); if (wait) return; fail(''); const v = { name: F.name.value.replace(/\s+/g, ' ').trim(), email: F.email.value.trim().toLowerCase(), phone: Account.phoneOf(F.phone.value), password: F.password.value };
+    if (form === 'up' && v.name.length < 2) return fail('اكتب اسم المستخدم.', 'name'); if (form !== 'more' && !okMail(v.email)) return fail('اكتب بريدك الإلكتروني كاملاً.', 'email');
+    if (form !== 'in' && !v.phone) return fail('رقم واتساب غير صحيح. مثال: 0550 12 34 56', 'phone'); if (form !== 'more' && v.password.length < 6) return fail('كلمة المرور: 6 أحرف على الأقل.', 'password');
+    wait = true; $('ago').disabled = true; $('ago').textContent = 'لحظة…';
+    try {
+      if (form === 'up') await Account.signUp(v); else if (form === 'more') await Account.complete(v);
+      else if (!await Account.signIn(v)) { setForm('more'); F.phone.focus(); return; }
+      F.password.value = ''; await enter();
+    } catch (x) { if (x.at === 'exists') { setForm('in'); fail(x.text, 'password'); } else fail(x.text || 'حدث خطأ. أعد المحاولة.', F[x.at] ? x.at : ''); if (!x.text) console.error(x); } finally { wait = false; $('ago').disabled = false; $('ago').textContent = FORM[form][2]; }
+  };
+  $('alt').onclick = () => { setForm(form === 'up' ? 'in' : 'up'); F[form === 'up' ? 'name' : 'email'].focus(); };
+  $('forgot').onclick = async () => { const m = F.email.value.trim().toLowerCase(); if (!okMail(m)) return fail('اكتب بريدك أولاً، ثم اضغط «نسيت كلمة المرور؟».', 'email'); try { await Account.reset(m); fail(`إن كان ${m} مسجّلاً فستصله رسالة لتغيير كلمة المرور.`, '', true); } catch (x) { fail(x.text); } };
+  document.querySelector('[data-see]').onclick = (e) => { const on = F.password.type === 'password'; F.password.type = on ? 'text' : 'password'; e.currentTarget.textContent = on ? 'إخفاء' : 'إظهار'; };
+
+  /* ───── أين نحن: auth حساب، start اسم وشعار، design الشكل، board لوحة المتجر، get رابط تحميل ───── */
+  let at = 'auth';
+  const setAt = (a) => {
+    at = studio.dataset.at = a; $('undo').hidden = a !== 'design'; $('back').textContent = a === 'auth' || a === 'design' ? 'رجوع' : a === 'get' ? 'أنشئ تطبيقك' : 'خروج'; $('me').hidden = a !== 'start' && a !== 'board'; $('me').textContent = Account.user?.name || '';
+    if (a === 'auth') for (const x of document.querySelectorAll('[data-s]')) x.hidden = x.dataset.s !== 'auth'; if (a === 'auth' || a === 'start') { screen = 'home'; show(); } fit(); fin(); scrollTo(0, 0);
+  };
+  const home = () => { past = []; if (born) setAt('board'); else { setAt('start'); goTo('shop'); } };
+  $('back').onclick = (e) => { if (at === 'auth' || at === 'get') return; e.preventDefault(); if (at === 'design') return home(); store(); Account.signOut(); location.reload(); };
+  $('opt').onclick = () => { setAt('design'); goTo('look'); }; $('restyle').onclick = () => { setAt('design'); goTo('look'); };
+  const enter = async () => {
+    KEY = 'bs-design:' + Account.user.uid; const old = localStorage.getItem('bs-design'); if (old) { if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, old); localStorage.removeItem('bs-design'); }
+    await restore(); paint(); await Shop.open(Account.user.uid, toast); home(); Account.flush();
+    if (made && await shared(made.id) === null) { made = null; save(); fin(); } // حُذف من الخادم بعد 30 يوماً: يُجهَّز من جديد
+  };
+
   /* ───── التجهيز ───── */
-  const say = (m) => { $('merr').textContent = m; };
+  const say = (m) => { for (const e of document.querySelectorAll('[data-err]')) e.textContent = m; };
   const send = (body, tick) => new Promise((yes, no) => {
     const x = new XMLHttpRequest(); x.open('POST', API + 'new'); x.responseType = 'json'; x.timeout = 90000; x.upload.onprogress = (e) => { if (e.lengthComputable) tick(e.loaded / e.total * .8); };
     x.onload = () => x.status === 200 && x.response?.id ? yes(x.response) : no(x.response?.error || 'تعذّر تجهيز التطبيق. أعد المحاولة.'); x.onerror = x.ontimeout = () => no('لا يوجد اتصال بالإنترنت. أعد المحاولة.'); x.send(body);
   });
 
   const build = async () => {
-    if (busy) return; if (!okName()) return needName(); busy = true; say(''); const id = sig(), bar = (k) => { $('fillb').style.transform = `scaleX(${k})`; }; fin(); bar(.06); studio.querySelector('.rail').inert = app.inert = $('walk').inert = $('undo').inert = true;
+    if (busy) return; if (!okName()) return needName(); busy = true; say(''); const id = sig(), bar = (k) => { for (const e of document.querySelectorAll('.fillb')) e.style.transform = `scaleX(${k})`; }, hold = (on) => { for (const e of [studio.querySelector('.rail'), $('steps'), app, $('undo'), $('back'), $('restyle')]) e.inert = on; }; fin(); bar(.06); hold(true);
     try {
       const f = new FormData(), pic = async (u) => (await fetch(u)).blob(); f.set('name', name()); f.set('color', d.c); f.set('design', JSON.stringify({ ...d, b: d.b || d.c }));
       f.set('foreground', await blob(draw(432, 288))); f.set('launcher', await blob(draw(192, 192, 42))); f.set('logo', await blob(draw(512)));
       if (d.banner === 'photo') f.set('banner', await pic(photos.banner)); if (d.login === 'photo') f.set('login', await pic(photos.login));
-      const r = await send(f, bar); bar(1); await new Promise((ok) => setTimeout(ok, 400)); made = { id: r.id, name: r.name, sig: id }; save();
+      const r = await send(f, bar); bar(1); await new Promise((ok) => setTimeout(ok, 400)); made = { id: r.id, name: r.name, sig: id }; const first = !born; born = true; store(); past = []; setAt('board'); toast(first ? 'تطبيقك جاهز. حمّله الآن.' : 'حُفظ الشكل الجديد. ثبّته فوق القديم.');
     } catch (e) { say(typeof e === 'string' ? e : 'تعذّر تجهيز الصور. جرّب صورة أخرى.'); }
-    busy = false; studio.querySelector('.rail').inert = app.inert = $('walk').inert = $('undo').inert = false; bar(0); fin();
+    busy = false; hold(false); bar(0); fin();
   };
-  $('go').onclick = build;
+  for (const b of document.querySelectorAll('[data-build]')) b.onclick = () => { if (at === 'design' && born && ready()) home(); else build(); };
 
   /* ───── جاهز: التحميل على الهاتف، أو رمز QR من الحاسوب ───── */
   const page = (id) => location.origin + location.pathname + '?a=' + id;
   const fin = () => {
-    if (step !== 'done') return; const dl = $('dl'); $('go').hidden = !!made; $('go').disabled = busy; dl.hidden = !made || IOS; $('qr').hidden = !made || ANDROID; $('inst').hidden = !made;
-    $('got').textContent = busy ? 'نجهّز تطبيقك…' : 'تجهيز التطبيق'; $('hint').textContent = busy || made ? '' : 'يأخذ ثواني فقط. لهواتف أندرويد.'; if (!made) return;
+    const dl = $('dl'), ok = ready(), w = $('walk').querySelector('[data-build]'); $('go').hidden = !!ok || at === 'get'; w.disabled = $('go').disabled = busy; dl.hidden = !ok || IOS; $('qr').hidden = !ok || ANDROID; $('inst').hidden = !ok;
+    w.lastElementChild.textContent = busy ? 'نجهّز تطبيقك…' : !born ? 'إنشاء التطبيق' : ok ? 'تم' : 'حفظ الشكل الجديد'; $('go').lastElementChild.textContent = busy ? 'نجهّز تطبيقك…' : 'تجهيز التطبيق'; if (at !== 'get') $('hint').textContent = ok || busy ? '' : 'جهّز التطبيق من جديد لتحميله.'; if (!ok) return;
     /* متصفّح فيسبوك وإنستغرام لا يحمّل ملفات التطبيقات: نفتح الصفحة نفسها في Chrome */
     dl.href = INAPP ? `intent://${page(made.id).replace(/^https?:\/\//, '')}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;end` : `${API}get/${made.id}/app.apk`;
-    dl.lastElementChild.textContent = INAPP ? 'افتح في Chrome للتحميل' : 'تحميل التطبيق، جاهز الآن';
+    dl.lastElementChild.textContent = INAPP ? 'افتح في Chrome للتحميل' : 'تحميل التطبيق';
     if (!ANDROID) { const { n, d: q } = qr(page(made.id)); $('qrs').setAttribute('viewBox', `-2 -2 ${n + 4} ${n + 4}`); $('qrs').innerHTML = `<path fill="currentColor" d="${q}"/>`; }
     if (IOS) { $('qrt').textContent = 'التطبيق لهواتف أندرويد'; $('qrp').textContent = 'وجّه كاميرا هاتف أندرويد إلى الرمز، أو أرسل له الرابط.'; }
   };
@@ -292,11 +336,11 @@
   (async () => {
     const id = new URLSearchParams(location.search).get('a');
     if (id && /^[a-z0-9]{10}$/.test(id)) {
-      document.body.classList.add('shared'); step = 'done'; for (const x of document.querySelectorAll('[data-s]')) x.hidden = x.dataset.s !== 'done'; $('back').href = 'create.html'; $('back').textContent = 'صمّم تطبيقك'; $('go').hidden = true; $('hint').textContent = 'لحظة…';
-      const r = await shared(id); if (r) { made = r; $('mimg').src = API + 'icon/' + id; $('mname').textContent = r.name; fin(); return; }
+      setAt('get'); $('back').href = 'create.html'; $('inst').open = true; $('note').textContent = 'السلعة والدخول داخل التطبيق للعرض فقط حتى يُربط بالمتجر.'; $('hint').textContent = 'لحظة…';
+      const r = await shared(id); if (r) { made = r; $('mimg').src = API + 'icon/' + id; $('mname').textContent = r.name; $('hint').textContent = ''; fin(); return; }
       $('mimg').hidden = true; $('mname').textContent = r === null ? 'انتهت صلاحية هذا الرابط' : 'لا يوجد اتصال بالإنترنت'; $('hint').textContent = r === null ? 'اطلب من صاحبه رابطاً جديداً.' : 'أعد فتح الصفحة.'; return;
     }
-    await restore(); paint(); goTo('shop'); fit(); if (made && await shared(made.id) === null) { made = null; save(); fin(); }
+    paint(); if (Account.user) await enter(); else { setForm('up'); setAt('auth'); }
     document.fonts?.load('700 100px Readex', name() || 'م').then(() => { if (!src) paint(); });
   })();
 })();

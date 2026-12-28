@@ -39,9 +39,29 @@ const loadDemo = () => (demo ??= (async () => {
   return (req) => worker.fetch(req, env, {});
 })());
 
+/* بديل محلي لـ Firebase لصفحة «صمّم تطبيقك»: نفس الردود، والحسابات في .local/firebase.json وحده. OFF=1 يجرّب انقطاع Firestore */
+const FB = path.join(__dirname, '.local', 'firebase.json'), sha = (s) => require('crypto').createHash('sha256').update(String(s)).digest('hex');
+const firebase = (what, q, b) => {
+  const db = fs.existsSync(FB) ? JSON.parse(fs.readFileSync(FB, 'utf8')) : { users: {}, docs: {} }, put = () => fs.writeFileSync(FB, JSON.stringify(db, null, 1)), no = (m, c = 400) => [c, { error: { code: c, message: m } }];
+  const mail = String(b.email || '').toLowerCase(), open = (u) => [200, { localId: u.uid, email: u.email, displayName: u.name || '', idToken: 'id.' + u.uid, refreshToken: 'rt.' + u.uid }];
+  if (what === 'accounts:signUp') { if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return no('INVALID_EMAIL'); if (String(b.password).length < 6) return no('WEAK_PASSWORD'); if (db.users[mail]) return no('EMAIL_EXISTS'); db.users[mail] = { uid: sha(mail + Date.now()).slice(0, 28), email: mail, pass: sha(b.password) }; put(); return open(db.users[mail]); }
+  if (what === 'accounts:signInWithPassword') { const u = db.users[mail]; return u && u.pass === sha(b.password) ? open(u) : no('INVALID_LOGIN_CREDENTIALS'); }
+  if (what === 'accounts:update') { const u = Object.values(db.users).find((x) => 'id.' + x.uid === b.idToken); if (!u) return no('INVALID_ID_TOKEN'); u.name = b.displayName; u.photo = b.photoUrl; put(); return [200, {}]; }
+  if (what === 'accounts:lookup') { const u = Object.values(db.users).find((x) => 'id.' + x.uid === b.idToken); return u ? [200, { users: [{ localId: u.uid, email: u.email, displayName: u.name, photoUrl: u.photo }] }] : no('INVALID_ID_TOKEN'); }
+  if (what === 'accounts:sendOobCode') return [200, { email: mail }];
+  if (what === 'token') return [200, { id_token: String(b.refresh_token).replace('rt.', 'id.'), refresh_token: b.refresh_token }];
+  const id = what.match(/^mobilestatus\/(\w+)$/)?.[1]; if (!id) return no('NOT_FOUND', 404); if (process.env.OFF) return no('UNAVAILABLE', 503);
+  if (q.method === 'GET') return db.docs[id] ? [200, db.docs[id]] : no('NOT_FOUND', 404);
+  if (db.docs[id]) return no('PERMISSION_DENIED', 403); db.docs[id] = { fields: b.fields }; put(); return [200, db.docs[id]];
+};
+
 http.createServer(async (q, r) => {
   try {
     const p = decodeURIComponent(q.url.split('?')[0]);
+    if (p.startsWith('/firebase/')) {
+      let b = ''; for await (const c of q) b += c; const [c, j] = firebase(p.slice(10), q, b ? JSON.parse(b) : {});
+      r.writeHead(c, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); return r.end(JSON.stringify(j));
+    }
     if (p.startsWith('/store-api/')) {
       const chunks = []; for await (const c of q) chunks.push(c);
       const h = {}; for (const k of ['authorization', 'content-type', 'x-store-slug']) if (q.headers[k]) h[k] = q.headers[k];
