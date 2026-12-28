@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/readex-pro.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css?v=1231">
-<link rel="stylesheet" href="assets/css/about.css?v=1231">
+<link rel="stylesheet" href="assets/css/about.css?v=1232">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -93,11 +93,11 @@
   <section class="film" id="video">
     <h2>شاهد كيف يعمل كل هذا معاً</h2>
     <p>من مخزنك إلى شاحنة الموزّع، ومن متجرك إلى زبونك.</p>
-    <div class="fbox" id="fbox"><a class="fcov" id="fcov" href="system.html" aria-label="شغّل فيديو شرح نظام التوزيع">
+    <div class="fbox" id="fbox"><button class="fcov" id="fcov" type="button" onclick="this.dataset.go=1" aria-label="شغّل فيديو شرح نظام التوزيع">
       <picture><source media="(max-width:820px)" srcset="assets/img/home/film-m.webp"><img src="assets/img/home/film.webp" width="1240" height="698" alt="" loading="lazy" decoding="async"></picture>
       <span class="fplay"><svg width="42" height="46" viewBox="0 0 42 46" fill="currentColor" aria-hidden="true"><path d="M3 5.200v35.600a3.600 3.600 0 0 0 5.500 3.100L38 26.100a3.600 3.600 0 0 0 0-6.200L8.500 2.100A3.600 3.600 0 0 0 3 5.200z"/></svg></span>
       <b>شغّل الشرح<small>دقيقتان، بالصوت</small></b>
-    </a></div>
+    </button></div>
   </section>
 
   <section class="end" id="contact">
@@ -119,6 +119,6 @@
 <script src="assets/js/map-data.js"></script>
 <script src="assets/js/icons.js"></script>
 <script src="assets/js/ui.js"></script>
-<script src="assets/js/about.js?v=1231"></script>
+<script src="assets/js/about.js?v=1232"></script>
 </body>
 </html>

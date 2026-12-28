@@ -13,12 +13,15 @@
   { const box = $('#fbox'), cov = $('#fcov'); let fr = null;
     const make = () => { if (fr) return; fr = document.createElement('iframe'); fr.title = 'شرح نظام التوزيع'; fr.allow = 'autoplay'; fr.src = 'system.html?in'; box.prepend(fr); };
     seen(box, (v) => v && make(), { rootMargin: '500px 0px' });
-    cov.addEventListener('click', (e) => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); make();
-      /* إن لم يجهز بعد يبدأ وحده حين يجهز */
-      const go = fr.contentWindow?.startFilm; if (go) go(); else fr.dataset.go = '1';
-      box.classList.add('run'); fr.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-    });
+    const go = () => {
+      make(); cov.dataset.go = '1';
+      /* إن لم يجهز بعد يبدأ وحده حين يجهز (system.js)، والزر ينبض إلى ذلك الحين */
+      if (fr.contentWindow?.startFilm) fr.contentWindow.startFilm(); else fr.dataset.go = '1';
+      fr.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    };
+    cov.addEventListener('click', go);
+    /* ضغط الزائر قبل أن يصل هذا الملف */
+    if (cov.dataset.go) go();
   }
 
   /* الشاحنة التي تعبر الطريق في آخر الصفحة */
