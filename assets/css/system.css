@@ -168,3 +168,5 @@ html:not(.js) .view{position:static;height:auto;overflow:visible}html:not(.js) .
 
 /* الزر الذي يتكلّم عنه الصوت */
 .end .btn{transition:box-shadow .35s}.end .btn.now{box-shadow:0 0 0 5px var(--green),0 0 0 9px var(--ink)}
+/* داخل إطار في صفحة «عن BIGSOFT»: المشهد وأزراره فقط */
+.in :is(#nav,#end,footer){display:none}.in,.in body{overflow:hidden;scrollbar-gutter:auto}.in .say{padding-top:22px}

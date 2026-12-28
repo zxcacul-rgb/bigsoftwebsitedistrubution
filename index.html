@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#282c34">
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/readex-pro.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=1231">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -34,13 +34,10 @@
     <span class="mark" id="mark" data-truck></span>
     <span class="bname" dir="ltr"><b>BIGSOFT</b> <b>DISTRIBUTION</b></span>
   </a>
-  <nav aria-label="أقسام الموقع">
-    <a href="#day">يوم الموزّع</a><a href="#modules">الأقسام</a><a href="#plans">الأسعار</a>
+  <nav aria-label="صفحات الموقع">
+    <a class="n1" href="#top" aria-current="page">الواجهة الرئيسية</a><a class="n2" data-wa="السلام عليكم، أريد معلومات عن برنامج BIGSOFT DISTRIBUTION" href="#">تواصل معنا</a>
   </nav>
-  <a class="btn sm ghost rvb" id="rvopen" href="#reviews"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.800l3.100 6.500 7.100.900-5.200 4.900 1.300 7.100L12 17.700l-6.300 3.500L7 14.100 1.800 9.200l7.100-.900z"/></svg>مراجعات زبائننا</a>
-  <a class="btn sm ghost mng" href="manage.html" aria-label="إدارة متجري"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v9h16v-9M9 20v-5h6v5M2.500 8.500L5 4h14l2.500 4.500a3 3 0 0 1-4.750 1.200 3 3 0 0 1-4.750 0 3 3 0 0 1-4.750 0A3 3 0 0 1 2.500 8.500z"/></svg><span>إدارة متجري</span></a>
-  <a class="btn sm wab" data-wa="السلام عليكم، أريد معلومات عن برنامج BIGSOFT DISTRIBUTION" href="#">تواصل معنا</a>
-  <a class="btn sm green how" href="system.html" aria-label="تفصيل أكثر عن نظام التوزيع"><svg width="15" height="17" viewBox="0 0 15 17" fill="currentColor" aria-hidden="true"><path d="M1 1.800v13.400a1.200 1.200 0 0 0 1.800 1L14 9.500a1.200 1.200 0 0 0 0-2L2.800.800a1.200 1.200 0 0 0-1.800 1z"/></svg><span>تفصيل أكثر<i> عن نظام التوزيع</i></span></a>
+  <a class="btn sm green abt" href="about.html">عن BIGSOFT</a>
 </header>
 
 <main id="top">
@@ -110,7 +107,7 @@
 
 <footer>
   <strong class="fname" dir="ltr">BIGSOFT DISTRIBUTION</strong>
-  <div><span>نظام التوزيع <bdi dir="ltr">#1</bdi> في الجزائر</span><a href="https://play.google.com/store/apps/details?id=com.bigsoft.pos&amp;pcampaignid=web_share" target="_blank" rel="noopener">تطبيق الهاتف على Google Play</a><span dir="ltr">© 2026 BIGSOFT DISTRIBUTION</span></div>
+  <div><span>نظام التوزيع <bdi dir="ltr">#1</bdi> في الجزائر</span><a id="rvopen" href="#reviews">مراجعات زبائننا</a><a href="manage.html">إدارة متجري</a><a href="https://play.google.com/store/apps/details?id=com.bigsoft.pos&amp;pcampaignid=web_share" target="_blank" rel="noopener">تطبيق الهاتف على Google Play</a><span dir="ltr">© 2026 BIGSOFT DISTRIBUTION</span></div>
 </footer>
 
 <!-- واجهة المراجعات: الفيديوات في assets/js/reviews.js، والدخول والتعليقات في assets/js/talk.js -->

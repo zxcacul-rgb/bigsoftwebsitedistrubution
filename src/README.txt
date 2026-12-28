@@ -21,3 +21,11 @@
 إذا تغيّر الصوت: حدّث في system.js بداية كل فقرة (VOICE) ولحظة كل ضغطة (KEY). مكان الكاميرا في shot.
 زر برنامج الحاسوب مطفأ: عند نشره في Microsoft Store حوّله إلى رابط كما هو مكتوب بجانبه في system.html.
 للفحص: system.html?check ثم SYSDBG.to(الوقت) في الطرفية.
+
+صفحة «عن BIGSOFT» المقسّمة: about.html + assets/css/about.css + assets/js/about.js
+  الأقسام: نظام التوزيع (#system) ← تطبيق المتجر (#app) ← الموقع (#site) ← فيديو الشرح (#video) ← تواصل معنا (#contact).
+  الزرّان المطفآن (Microsoft Store، وإنشاء الموقع): طريقة تشغيلهما مكتوبة بجانبهما في about.html.
+  خيار «متجر وحده / مربوط بنظام التوزيع» بـCSS وحده بلا JavaScript.
+  الشرح يعمل داخل الصفحة: about.js يفتح system.html?in في إطار، ويشغّله بـ startFilm عند الضغط.
+  صور الأقسام من شاشاتنا: node src/home-art.mjs يعيد توليدها في assets/img/home.
+عند تعديل style.css أو system.css أو about.css أو about.js أو system.js ارفع رقم ?v= في الصفحات.

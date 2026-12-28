@@ -225,7 +225,7 @@
     let i = 0; while (i < D.length - 1 && p >= K[i + 1][0]) i++; const h = K[i + 1][0] - K[i][0], x = Math.max(0, Math.min(1, (p - K[i][0]) / h)), y = 1 - x;
     return K[i][1] * (1 + 2 * x) * y * y + h * V[i] * x * y * y + K[i + 1][1] * x * x * (3 - 2 * x) - h * V[i + 1] * x * x * y; };
   const toP = (t) => { let a = 0, b = T0[12]; for (let n = 0; n < 50; n++) { const m = (a + b) / 2; toT(m) < t ? (a = m) : (b = m); } return b; };
-  const html = document.documentElement, play = $('#play'), big = $('#bigp'), snd = $('#snd'), end = $('#end'), cta = $$('#end .btn');
+  const html = document.documentElement, IN = html.classList.contains('in'), play = $('#play'), big = $('#bigp'), snd = $('#snd'), end = $('#end'), cta = $$('#end .btn');
   let p = 0, on = false, begun = false, down = false, raf = 0, lt = 0, fall = null, au = null, said = null;
   /* قبل التشغيل: صورة النظام كله */
   const draw = (force) => render(begun ? p : 0, force, !begun);
@@ -238,7 +238,7 @@
     if (au && !au.ended) { if (!wait && !au.paused) { const d = au.currentTime - p - dt; p += dt + (Math.abs(d) > 0.3 ? d : d * 0.08); } } else p += dt;
     /* الزر الذي يذكره الصوت الآن يُحاط بإطار */
     const say = p < T0[12] ? null : p > 124.6 && p < 127.3 ? 0 : p >= 127.3 && p < 131.4 ? 1 : p >= 131.6 && p < 134.1 ? 2 : null; if (say !== said) { said = say; cta.forEach((b, i) => b.classList.toggle('now', i === say)); }
-    if (!down && p >= T0[12]) { down = true; mode(); glide(end.offsetTop - $('#nav').offsetHeight, 1.8); }
+    if (!down && p >= T0[12]) { down = true; mode(); if (!IN) glide(end.offsetTop - $('#nav').offsetHeight, 1.8); }
     if (!down) render(p);
     if (p >= T1 || (au && au.ended)) { begun = down = false; p = 0; said = null; cta.forEach((b) => b.classList.remove('now')); pause(); if (au) au.currentTime = 0; draw(true); return; }
     raf = requestAnimationFrame(loop);
@@ -268,7 +268,7 @@
   new IntersectionObserver((e) => { seen = e[0].intersectionRatio > 0.35; bar(); if (!seen && on && !down) pause(); }, { threshold: [0, 0.35, 0.7] }).observe(view);
 
   document.body.insertAdjacentHTML('afterbegin', SYS.ART);
-  const init = () => { build(); mode(); html.classList.add('ready'); let w = innerWidth, h = view.clientHeight, z; addEventListener('resize', () => { clearTimeout(z); z = setTimeout(() => { if (innerWidth === w && Math.abs(view.clientHeight - h) < 2) return; w = innerWidth; h = view.clientHeight; build(); }, 160); }); };
+  const init = () => { build(); mode(); html.classList.add('ready'); /* داخل إطار في صفحة أخرى (about.js): الصفحة تشغّله عند ضغط الزائر. وإن منع المتصفح الصوت يظهر زر التشغيل الكبير */ if (IN) { window.startFilm = () => { start(); setTimeout(() => { if (!on && begun && p < 1) { begun = false; draw(true); mode(); } }, 900); }; if (window.frameElement?.dataset.go) startFilm(); } let w = innerWidth, h = view.clientHeight, z; addEventListener('resize', () => { clearTimeout(z); z = setTimeout(() => { if (innerWidth === w && Math.abs(view.clientHeight - h) < 2) return; w = innerWidth; h = view.clientHeight; build(); }, 160); }); };
   (document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve()).then(init);
   /* للفحص فقط: system.html?check */
   if (/[?&]check/.test(location.search)) window.SYSDBG = { AT, HOLD, LEN, T0, T1, K, toP, toT, at: () => p, au: () => au, seek: (t) => { pause(); begun = true; p = toP(t); draw(true); mode(); }, to: (t) => { on = false; begun = true; mode(); render(toP(t), true, false, t); }, taps: () => build.taps, build };
