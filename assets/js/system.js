@@ -13,7 +13,7 @@
   const LEN = [1, 2.4, 1.7, 4.4, 3.6, 2.8, 2.2, 2.2, 4.4, 3.4, 4.2, 1.8], AT = []; LEN.reduce((a, l, i) => ((AT[i] = a), a + l), 0);
   const END = AT[11] + LEN[11], HOLD = LEN.map((l, i) => AT[i] + (i ? l - 0.16 : 0));
   gsap.config({ force3D: false }); /* لا طبقة رسم لكل عنصر صغير: أخف على الهاتف */
-  const VOICE = { src: 'assets/audio/system.mp3', at: [0, 10.78, 24.03, 32.68, 43.99, 54.19, 62.56, 71.79, 80.62, 93.4, 102.18, 115.49, 123.93], end: 138.48 };
+  const VOICE = { src: 'assets/audio/system.mp3?v=1233', at: [0, 10.78, 24.03, 32.68, 43.99, 54.19, 62.56, 71.79, 80.62, 93.4, 102.18, 115.49, 123.93], end: 134.15 };
   const KEY = [
     [[0, 0]],
     [[10.6, -0.15], [12, 0.38], [18, 1.8], [23, 2.12]],
@@ -237,7 +237,7 @@
     const wait = au && !au.ended && (au.seeking || au.readyState < 3); html.classList.toggle('wait', !!wait);
     if (au && !au.ended) { if (!wait && !au.paused) { const d = au.currentTime - p - dt; p += dt + (Math.abs(d) > 0.3 ? d : d * 0.08); } } else p += dt;
     /* الزر الذي يذكره الصوت الآن يُحاط بإطار */
-    const say = p < T0[12] ? null : p > 124.6 && p < 127.3 ? 0 : p >= 127.3 && p < 131.4 ? 1 : p >= 131.6 && p < 134.1 ? 2 : null; if (say !== said) { said = say; cta.forEach((b, i) => b.classList.toggle('now', i === say)); }
+    const say = p < T0[12] ? null : p > 124.6 && p < 127.3 ? 0 : p >= 127.4 && p < 129.8 ? 2 : null; if (say !== said) { said = say; cta.forEach((b, i) => b.classList.toggle('now', i === say)); }
     if (!down && p >= T0[12]) { down = true; mode(); if (!IN) glide(end.offsetTop - $('#nav').offsetHeight, 1.8); }
     if (!down) render(p);
     if (p >= T1 || (au && au.ended)) { begun = down = false; p = 0; said = null; cta.forEach((b) => b.classList.remove('now')); pause(); if (au) au.currentTime = 0; draw(true); return; }

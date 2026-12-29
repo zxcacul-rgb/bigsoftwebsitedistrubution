@@ -148,7 +148,6 @@ html:not(.begun) .ctl,.away:not(.playing):not(.tail) .ctl{opacity:0;visibility:h
 .end .acts{justify-content:center;gap:16px}.end .btn{min-height:78px;padding:0 34px;border-radius:39px;gap:14px;font-size:20px;font-weight:700}
 .end .btn small{display:block;font-size:14px;font-weight:500;margin-top:7px}.end .btn span{display:grid;text-align:start}
 .end .eg{font-size:14px;margin:22px auto 0;opacity:.75}
-.btn.off{border:0;background:#ffffff3d;color:#0d1a0fa8;cursor:not-allowed;box-shadow:inset 0 0 0 2px #0d1a0f2b}.btn.off:hover{background:#ffffff3d}.btn.off:active{transform:none}.btn.off svg{opacity:.45}
 .end .road{height:190px}
 
 /* الشاشة العمودية */
