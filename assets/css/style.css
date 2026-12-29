@@ -251,6 +251,10 @@ h1 .ln{display:inline-block}
 .plan li{display:flex;gap:12px;align-items:center;font-size:17px}.plan li::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--green);flex:none}
 .mauve li::before{background:#cdb2f7}
 .plan .btn{margin-top:auto}
+.mauve .price b{font-size:clamp(36px,3.300vw,46px);line-height:1.45;letter-spacing:0}
+.cnt{margin-bottom:20px}.cnt label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;font-weight:600;font-size:17px}.cnt small{font-size:15px;font-weight:500;color:#eadcff}
+.cntr{display:flex;gap:6px;padding:6px;border-radius:18px;background:#ffffff24}.cntr button{flex:none;width:52px;height:48px;padding:0;border:0;border-radius:13px;background:#fff;color:#4c2489;font:700 26px/1 Readex;cursor:pointer;transition:background .2s,opacity .2s}.cntr button:hover{background:#f1e9fc}.cntr button:disabled{opacity:.4;cursor:default}
+.cntr input{flex:1;width:0;min-width:0;height:48px;padding:0;border:0;border-radius:13px;background:none;color:#fff;font:700 27px/1 Readex;text-align:center;font-variant-numeric:tabular-nums}.mauve :is(button,input,.btn):focus-visible{outline:3px solid #fff;outline-offset:2px}
 .addon{display:flex;align-items:center;gap:12px;min-height:60px;margin-bottom:20px;padding:0 16px;border-radius:18px;background:#eef2ea;font-weight:600;font-size:17px;cursor:pointer;transition:background .25s}
 .addon:hover{background:#e6ecdf}.addon:has(:checked){background:#d8f3db}
 .addon input{appearance:none;flex:none;width:28px;height:28px;margin:0;border:2.5px solid #7b8492;border-radius:9px;background:#fff;cursor:pointer;display:grid;place-items:center;transition:background .2s,border-color .2s}

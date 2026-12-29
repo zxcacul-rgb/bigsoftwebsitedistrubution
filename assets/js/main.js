@@ -31,13 +31,14 @@
   PLANS.forEach((p) => {
     const c = el('article', 'plan' + (p.color ? ' ' + p.color : '') + (p.best ? ' best' : ''));
     if (p.best) { const s = el('span', 'star'); s.innerHTML = STAR; s.append('الأكثر اختياراً'); c.append(s); }
-    const pr = el('div', 'price'); const n = el('b', '', money(p.price)); n.dir = 'ltr'; pr.setAttribute('aria-live', 'polite'); pr.append(n, el('span', '', 'دج'));
+    const pr = el('div', 'price'), n = el('b', '', p.min ? 'حسب الطلب' : money(p.price)); pr.append(n); if (!p.min) { n.dir = 'ltr'; pr.setAttribute('aria-live', 'polite'); pr.append(el('span', '', 'دج')); }
     const dev = el('div', 'dev'); dev.setAttribute('aria-hidden', 'true');
     dev.innerHTML = p.phones ? `<span>${PH.repeat(p.phones)}</span><span>${PC.repeat(p.pcs)}</span>` : `<span>${PH}<em>+</em>${PH}<em>+</em>${PH}<em>+</em></span>`;
     const ul = el('ul'); p.features.forEach((t) => ul.append(el('li', '', t)));
-    const a = el('a', 'btn', 'اشترك الآن'); a.target = '_blank'; a.rel = 'noopener';
-    const link = (sum, prod) => { a.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(`السلام عليكم، أريد الاشتراك في ${p.name}${prod ? ' مع خاصية الإنتاج' : ''} (${money(sum)} دج، ${p.per}) من BIGSOFT DISTRIBUTION`)}`; };
-    link(p.price, false);
+    const a = el('a', 'btn', p.min ? 'أرسل الطلب على واتساب' : 'اشترك الآن'); a.target = '_blank'; a.rel = 'noopener';
+    const wa = (t) => { a.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`; };
+    const link = (sum, prod) => wa(`السلام عليكم، أريد الاشتراك في ${p.name}${prod ? ' مع خاصية الإنتاج' : ''} (${money(sum)} دج، ${p.per}) من BIGSOFT DISTRIBUTION`);
+    if (!p.min) link(p.price, false);
     c.append(el('h3', '', p.name), pr, el('p', 'per', p.per), dev, ul);
     /* خانة الإنتاج: عند التأشير عليها يزيد السعر */
     if (p.prod) {
@@ -49,6 +50,18 @@
         const sum = p.price + (ck.checked ? p.prod : 0); link(sum, ck.checked);
         gsap.to(v, { n: sum, duration: calm ? 0 : 0.45, ease: 'power2.out', overwrite: true, onUpdate: () => { n.textContent = money(v.n); } });
       });
+    }
+    /* باقة الشركات: الزائر يحدّد عدد الموزّعين، والعدد يُكتب في رسالة واتساب */
+    if (p.min) {
+      const MAX = 999, box = el('div', 'cnt'), lb = el('label', '', 'عدد الموزّعين'), q = el('input'), row = el('div', 'cntr');
+      const less = el('button', '', '−'), more = el('button', '', '+'); less.type = more.type = 'button'; less.setAttribute('aria-label', 'أنقص موزّعاً'); more.setAttribute('aria-label', 'زد موزّعاً');
+      q.type = 'text'; q.inputMode = 'numeric'; q.maxLength = 3; q.autocomplete = 'off'; q.id = lb.htmlFor = 'cntq'; lb.append(el('small', '', `أقل عدد ${p.min}`));
+      const word = (k) => { const r = k % 100; return r >= 3 && r <= 10 ? 'موزّعين' : r >= 11 ? 'موزّعاً' : 'موزّع'; };
+      const read = () => Math.min(MAX, Math.max(p.min, parseInt(q.value.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 1632), 10) || p.min));
+      const send = () => { const k = read(); less.disabled = k <= p.min; more.disabled = k >= MAX; wa(`السلام عليكم، أريد ${p.name} من BIGSOFT DISTRIBUTION لـ ${k} ${word(k)}. كم السعر؟`); };
+      const put = (k) => { q.value = Math.min(MAX, Math.max(p.min, k)); send(); };
+      less.onclick = () => put(read() - 1); more.onclick = () => put(read() + 1); q.oninput = send; q.onchange = () => put(read()); q.onfocus = () => q.select();
+      row.append(less, q, more); box.append(lb, row); c.append(box); put(p.min);
     }
     c.append(a); grid.append(c);
   });
